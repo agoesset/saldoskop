@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Uang Money Tracker - Contacts</title>
+        <meta name="description" content="Manage Your Contacts" />
+        <link href="./output.css" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+        <!-- Favicon -->
+        <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logos/company-non-teks.png" />
+        <link rel="apple-touch-icon" href="assets/images/logos/company-non-teks.png" />
+
+        <!-- Open Graph Meta Tags -->
+        <meta property="og:title" content="Contacts" />
+        <meta property="og:description" content="Manage Your Contacts" />
+        <meta property="og:png" content="https://uang-money-tracker.vercel.app/assets/images/logos/company-non-teks.png" />
+        <meta property="og:url" content="https://uang-money-tracker.vercel.app" />
+        <meta property="og:type" content="website" />
+    </head>
+    <body>
+        <div class="relative mx-auto flex min-h-screen max-w-[640px] flex-col overflow-hidden bg-uang-black pt-[30px] pb-[134px] text-white">
+            <span class="size-[222px] rounded-full absolute bg-[#292929] top-[-45px] left-[-49px] blur-[55px]"></span>
+            <span class="size-[222px] rounded-full absolute bg-[#292929] top-[436px] right-[-65px] blur-[55px]"></span>
+            <section id="NavTop" class="flex justify-between items-center relative px-5">
+                <img src="assets/images/logos/company-non-teks.svg" alt="icon" class="size-[50px] shrink-0" />
+                <div class="flex items-center gap-3">
+                    <a href="" class="shrink-0">
+                        <div class="flex p-[13px] rounded-full bg-white/10 hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
+                            <img src="assets/images/icons/notification-white.svg" alt="icon" class="size-6 shrink-0" />
+                        </div>
+                    </a>
+                    <a href="profile-settings-free.html" class="shrink-0">
+                        <div class="flex justify-center items-center size-[50px] rounded-full overflow-hidden hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
+                            <img src="assets/images/photos/photo-1.png" alt="image" class="size-full object-cover" />
+                        </div>
+                    </a>
+                </div>
+            </section>
+            <header class="flex items-center justify-between relative px-5 mt-[30px]">
+                <h1 class="flex flex-col gap-[2px]">
+                    <span class="text-sm leading-[21px] text-white/50">Manage Your</span>
+                    <span class="font-bold text-[32px] leading-[48px]">Contacts</span>
+                </h1>
+                <a href="contacts-add.html">
+                    <div class="px-3 py-2 rounded-full bg-white/10 hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
+                        <p class="font-semibold text-sm leading-[21px]">Add New</p>
+                    </div>
+                </a>
+            </header>
+            <span id="AlertError" class="bg-uang-red rounded-full px-3 py-2 mx-5 relative mt-5"><p class="font-semibold text-sm leading-[21px]">Free User hanya dapat memiliki 4 contact</p></span>
+            <section id="ListContacts" class="grid grid-cols-2 gap-[14px] relative px-5 mt-5">
+                <a href="contacts-edit.html">
+                    <div class="contact p-4 rounded-3xl bg-white/10 flex flex-col h-full gap-5 hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
+                        <div class="overflow-hidden rounded-full size-[70px] shrink-0 flex justify-center items-center">
+                            <img src="assets/images/photos/contact-1.png" alt="image" class="size-full object-cover" />
+                        </div>
+                        <div class="flex items-center justify-between h-full">
+                            <h2 class="font-semibold">Shayna Setiawatin</h2>
+                            <img src="assets/images/icons/arrow-down-white-50.svg" alt="icon" class="size-6 shrink-0" />
+                        </div>
+                    </div>
+                </a>
+                <a href="contacts-edit.html">
+                    <div class="contact p-4 rounded-3xl bg-white/10 flex flex-col h-full gap-5 hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
+                        <div class="overflow-hidden rounded-full size-[70px] shrink-0 flex justify-center items-center">
+                            <img src="assets/images/photos/contact-2.png" alt="image" class="size-full object-cover" />
+                        </div>
+                        <div class="flex items-center justify-between h-full">
+                            <h2 class="font-semibold">Jamal Firdaus</h2>
+                            <img src="assets/images/icons/arrow-down-white-50.svg" alt="icon" class="size-6 shrink-0" />
+                        </div>
+                    </div>
+                </a>
+                <a href="contacts-edit.html">
+                    <div class="contact p-4 rounded-3xl bg-white/10 flex flex-col gap-5 h-full hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
+                        <div class="overflow-hidden rounded-full size-[70px] shrink-0 flex justify-center items-center">
+                            <img src="assets/images/photos/contact-3.png" alt="image" class="size-full object-cover" />
+                        </div>
+                        <div class="flex items-center justify-between h-full">
+                            <h2 class="font-semibold">Shayna Setiawatin</h2>
+                            <img src="assets/images/icons/arrow-down-white-50.svg" alt="icon" class="size-6 shrink-0" />
+                        </div>
+                    </div>
+                </a>
+                <a href="contacts-edit.html">
+                    <div class="contact p-4 h-full rounded-3xl bg-white/10 flex flex-col gap-5 hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
+                        <div class="overflow-hidden rounded-full size-[70px] shrink-0 flex justify-center items-center">
+                            <img src="assets/images/photos/contact-4.png" alt="image" class="size-full object-cover" />
+                        </div>
+                        <div class="flex h-full items-center justify-between">
+                            <h2 class="font-semibold">Shayna Setiawatin</h2>
+                            <img src="assets/images/icons/arrow-down-white-50.svg" alt="icon" class="size-6 shrink-0" />
+                        </div>
+                    </div>
+                </a>
+                <a href="contacts-edit.html">
+                    <div class="contact h-full p-4 rounded-3xl bg-white/10 flex flex-col gap-5 hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
+                        <div class="overflow-hidden rounded-full size-[70px] shrink-0 flex justify-center items-center">
+                            <img src="assets/images/photos/contact-5.png" alt="image" class="size-full object-cover" />
+                        </div>
+                        <div class="flex h-full items-center justify-between">
+                            <h2 class="font-semibold">Angga Risky Setiawan</h2>
+                            <img src="assets/images/icons/arrow-down-white-50.svg" alt="icon" class="size-6 shrink-0" />
+                        </div>
+                    </div>
+                </a>
+            </section>
+            <nav class="fixed bottom-0 left-0 right-0 z-30 mx-auto w-full">
+                <div class="mx-auto max-w-[640px] flex relative">
+                    <div class="relative w-full flex h-[95px] bg-white/10 mask-hole backdrop-blur-[10px] rounded-t-[50px]"></div>
+                    <ul class="absolute bottom-0 left-0 right-0 w-full h-full px-5 flex justify-evenly">
+                        <li class="group">
+                            <a href="home.html">
+                                <div class="flex flex-col gap-1 items-center py-[23px] w-[58px]">
+                                    <img src="assets/images/icons/home-trend-up-white.svg" alt="icon" class="size-6 shrink-0 group-[&.active]:hidden block" />
+                                    <img src="assets/images/icons/home-trend-up-yellow.svg" alt="icon" class="size-6 shrink-0 hidden group-[&.active]:block" />
+                                    <p class="text-sm leading-[21px] text-center group-[&.active]:font-semibold group-[&.active]:text-uang-yellow">Home</p>
+                                </div>
+                            </a>
+                        </li>
+                        <li class="group">
+                            <a href="pro-benefit-locked.html">
+                                <div class="flex flex-col gap-1 items-center py-[23px] w-[58px]">
+                                    <img src="assets/images/icons/crown-white.svg" alt="icon" class="size-6 shrink-0 group-[&.active]:hidden block" />
+                                    <img src="assets/images/icons/crown-yellow.svg" alt="icon" class="size-6 shrink-0 hidden group-[&.active]:block" />
+                                    <p class="text-sm leading-[21px] text-center group-[&.active]:font-semibold group-[&.active]:text-uang-yellow">Courses</p>
+                                </div>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="choose-category.html">
+                                <div class="flex flex-col gap-1 items-center mt-[-9px]">
+                                    <img src="assets/images/icons/note-favorite-black-bg-yellow.svg" alt="icon" class="size-[60px] shrink-0" />
+                                </div>
+                            </a>
+                        </li>
+                        <li class="group active">
+                            <a href="contacts.html">
+                                <div class="flex flex-col gap-1 items-center py-[23px] w-[58px]">
+                                    <img src="assets/images/icons/user-square-white.svg" alt="icon" class="size-6 shrink-0 group-[&.active]:hidden block" />
+                                    <img src="assets/images/icons/user-square-yellow.svg" alt="icon" class="size-6 shrink-0 hidden group-[&.active]:block" />
+                                    <p class="text-sm leading-[21px] text-center group-[&.active]:font-semibold group-[&.active]:text-uang-yellow">Contact</p>
+                                </div>
+                            </a>
+                        </li>
+                        <li class="group">
+                            <a href="wallets.html">
+                                <div class="flex flex-col gap-1 items-center py-[23px] w-[58px]">
+                                    <img src="assets/images/icons/cards-white-horizontal.svg" alt="icon" class="size-6 shrink-0 group-[&.active]:hidden block" />
+                                    <img src="assets/images/icons/cards-yellow.svg" alt="icon" class="size-6 shrink-0 hidden group-[&.active]:block" />
+                                    <p class="text-sm leading-[21px] text-center group-[&.active]:font-semibold group-[&.active]:text-uang-yellow">Wallets</p>
+                                </div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+    </body>
+</html>

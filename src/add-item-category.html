@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Uang Money Tracker - Add New Item</title>
+        <meta name="description" content="Add Item Category" />
+        <link href="./output.css" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+        <!-- Favicon -->
+        <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logos/company-non-teks.png" />
+        <link rel="apple-touch-icon" href="assets/images/logos/company-non-teks.png" />
+
+        <!-- Open Graph Meta Tags -->
+        <meta property="og:title" content="Add New Item" />
+        <meta property="og:description" content="Add Item Category" />
+        <meta property="og:png" content="https://uang-money-tracker.vercel.app/assets/images/logos/company-non-teks.png" />
+        <meta property="og:url" content="https://uang-money-tracker.vercel.app" />
+        <meta property="og:type" content="website" />
+    </head>
+    <body>
+        <div class="relative mx-auto flex min-h-screen max-w-[640px] flex-col overflow-hidden bg-uang-black py-[30px] text-white pb-[23px]">
+            <span class="size-[222px] rounded-full absolute bg-[#292929] top-[-45px] left-[-49px] blur-[55px]"></span>
+            <span class="size-[222px] rounded-full absolute bg-[#292929] top-[436px] right-[-65px] blur-[55px]"></span>
+            <section id="NavTop" class="flex relative px-5">
+                <a href="choose-category.html" class="shrink-0">
+                    <div class="p-[13px] rounded-full bg-white/10 hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
+                        <img src="assets/images/icons/arrow-left-white.svg" alt="" />
+                    </div>
+                </a>
+                <h1 class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 font-semibold">Add New Item</h1>
+            </section>
+            <section id="ProgressBar" class="relative px-5 mt-[84px] flex">
+                <div id="Step1" class="relative flex items-center w-[54px] shrink-0">
+                    <div class="active h-[6px] w-full rounded-full bg-white/10 [&.active]:bg-white"></div>
+                    <div class="bullet-1 absolute right-0 bottom-0 translate-x-1/2 w-[68px] z-10">
+                        <div class="flex flex-col items-center gap-3">
+                            <p class="text-sm font-semibold leading-[21px] text-center">Choose Category</p>
+                            <div class="flex h-[24px] w-[24px] items-center justify-center rounded-full bg-white text-sm font-bold leading-[21px] text-uang-black">1</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="Step2" class="relative flex h-[25px] w-full items-center">
+                    <div class="active h-[6px] w-1/2 rounded-full bg-white/10 [&.active]:bg-white"></div>
+                    <div class="h-[6px] w-1/2 rounded-full bg-white/10 [&.active]:bg-white"></div>
+                    <div class="bullet-2 absolute right-1/2 z-10 bottom-0 translate-x-1/2 w-[68px]">
+                        <div class="flex flex-col items-center gap-3">
+                            <p class="text-sm font-semibold leading-[21px] text-center">Add Item Category</p>
+                            <div class="flex h-[24px] w-[24px] items-center justify-center rounded-full bg-white text-sm font-bold leading-[21px] text-uang-black">2</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="Step3" class="relative z-10 flex h-[25px] w-[54px] shrink-0 items-center">
+                    <div class="h-[6px] w-full rounded-full bg-white/10 [&.active]:bg-white"></div>
+                    <div class="bullet-3 absolute left-0 bottom-0 -translate-x-1/2 z-10 w-[68px]">
+                        <div class="flex flex-col items-center gap-3">
+                            <p class="text-sm font-semibold leading-[21px] text-white/50 text-center">Finalizing Item</p>
+                            <div class="flex h-[24px] w-[24px] items-center justify-center rounded-full bg-white text-sm font-bold leading-[21px] text-uang-black">3</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <form action="finalizing-item.html" class="flex flex-col gap-[61px] justify-between flex-1 mt-[30px] relative">
+                <section id="RecordCategory" class="flex flex-col gap-4 px-5">
+                    <h2 class="font-semibold text-lg leading-[27px]">Expense Category</h2>
+                    <div class="grid grid-cols-2 gap-[15px]">
+                        <div class="relative px-4 py-5 flex flex-col gap-[14px] rounded-3xl bg-white/10 has-[:checked]:ring-[2px] has-[:checked]:ring-uang-blue hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
+                            <input type="radio" name="type" class="absolute w-full h-full left-0 top-0 opacity-0" />
+                            <div class="shrink-0 rounded-full p-4 bg-white/10 w-fit mx-auto">
+                                <img src="assets/images/icons/coffee-white.svg" alt="icon" class="size-[28px] shrink-0" />
+                            </div>
+                            <p class="text-center font-semibold">Food & Dining</p>
+                        </div>
+                        <div class="relative px-4 py-5 flex flex-col gap-[14px] rounded-3xl bg-white/10 has-[:checked]:ring-[2px] has-[:checked]:ring-uang-blue hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
+                            <input type="radio" name="type" class="absolute w-full h-full left-0 top-0 opacity-0" />
+                            <div class="shrink-0 rounded-full p-4 bg-white/10 w-fit mx-auto">
+                                <img src="assets/images/icons/car-white.svg" alt="icon" class="size-[28px] shrink-0" />
+                            </div>
+                            <p class="text-center font-semibold">Transportation</p>
+                        </div>
+                        <div class="relative px-4 py-5 flex flex-col gap-[14px] rounded-3xl bg-white/10 has-[:checked]:ring-[2px] has-[:checked]:ring-uang-blue hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
+                            <input type="radio" name="type" class="absolute w-full h-full left-0 top-0 opacity-0" />
+                            <div class="shrink-0 rounded-full p-4 bg-white/10 w-fit mx-auto">
+                                <img src="assets/images/icons/shopping-bag-white.svg" alt="icon" class="size-[28px] shrink-0" />
+                            </div>
+                            <p class="text-center font-semibold">Shopping</p>
+                        </div>
+                        <div class="relative px-4 py-5 flex flex-col gap-[14px] rounded-3xl bg-white/10 has-[:checked]:ring-[2px] has-[:checked]:ring-uang-blue hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
+                            <input type="radio" name="type" class="absolute w-full h-full left-0 top-0 opacity-0" />
+                            <div class="shrink-0 rounded-full p-4 bg-white/10 w-fit mx-auto">
+                                <img src="assets/images/icons/video-play-white.svg" alt="icon" class="size-[28px] shrink-0" />
+                            </div>
+                            <p class="text-center font-semibold">Entertainment</p>
+                        </div>
+                        <div class="relative px-4 py-5 flex flex-col gap-[14px] rounded-3xl bg-white/10 has-[:checked]:ring-[2px] has-[:checked]:ring-uang-blue hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
+                            <input type="radio" name="type" class="absolute w-full h-full left-0 top-0 opacity-0" />
+                            <div class="shrink-0 rounded-full p-4 bg-white/10 w-fit mx-auto">
+                                <img src="assets/images/icons/building-3-white.svg" alt="icon" class="size-[28px] shrink-0" />
+                            </div>
+                            <p class="text-center font-semibold">Housing</p>
+                        </div>
+                        <div class="relative px-4 py-5 flex flex-col gap-[14px] rounded-3xl bg-white/10 has-[:checked]:ring-[2px] has-[:checked]:ring-uang-blue hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
+                            <input type="radio" name="type" class="absolute w-full h-full left-0 top-0 opacity-0" />
+                            <div class="shrink-0 rounded-full p-4 bg-white/10 w-fit mx-auto">
+                                <img src="assets/images/icons/presention-chart-white.svg" alt="icon" class="size-[28px] shrink-0" />
+                            </div>
+                            <p class="text-center font-semibold">Business</p>
+                        </div>
+                    </div>
+                </section>
+                <button type="submit" class="flex items-center justify-between bg-uang-blue px-5 py-4 rounded-full mx-5">
+                    <p class="font-semibold">Continue</p>
+                    <img src="assets/images/icons/arrow-left-white.svg" alt="icon" class="shrink-0 size-6 rotate-180" />
+                </button>
+            </form>
+        </div>
+        <script src="js/record-type.js"></script>
+    </body>
+</html>

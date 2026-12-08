@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+body {
+    background: #dae1e9;
+    font-family: "Poppins", sans-serif;
+}
+
+@theme {
+    --color-uang-black: #181818;
+    --color-uang-blue: #1455FE;
+    --color-uang-yellow: #FDC92E;
+    --color-uang-green: #1ED25F;
+    --color-uang-red: #FF1B1B;
+}
+
+.remove-alt-photo[src="#"],
+.remove-alt-photo[src=""] {
+    display: none;
+}
+
+.slide-right {
+    animation: slide-right 20s infinite linear;
+}
+
+.slide-left {
+    animation: slide-left 20s infinite linear;
+}
+
+@keyframes slide-right {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-100%);
+    }
+}
+
+@keyframes slide-left {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(0);
+    }
+}
+
+:root {
+    --plyr-color-main: #ffffff;
+}
+
+/* Tombol play tengah */
+.plyr__control--overlaid {
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+.plyr__control--overlaid::before {
+    content: "";
+    display: block;
+    width: 50px;
+    height: 50px;
+    background-image: url("./assets/images/icons/play-blue.svg");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.plyr button[data-plyr="play"] svg {
+    display: none;
+}
+
+/* VOLUME */
+.plyr__controls button[data-plyr="mute"]:hover {
+    background: transparent !important;
+    box-shadow: none !important;
+    filter: none !important;
+}
+
+/* FULLSCREEN */
+.plyr__controls button[data-plyr="fullscreen"]:hover {
+    background: transparent !important;
+    box-shadow: none !important;
+    filter: none !important;
+}
+
+/* POSTER VIDEO */
+.plyr__poster {
+    background-size: cover !important; /* Thumbnail memenuhi area video */
+}
+
+/* for all navbar bottom */
+.mask-hole {
+    -webkit-mask-image: radial-gradient(circle 40px at center 21px, transparent 40px, black 41px);
+    mask-image: radial-gradient(circle 40px at center 21px, transparent 40px, black 41px);
+}

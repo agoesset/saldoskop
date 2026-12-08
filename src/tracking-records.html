@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Uang Money Tracker - Tracking Records</title>
+        <meta name="description" content="Track All Your Money Went" />
+        <link href="./output.css" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+        <!-- Favicon -->
+        <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logos/company-non-teks.png" />
+        <link rel="apple-touch-icon" href="assets/images/logos/company-non-teks.png" />
+
+        <!-- Open Graph Meta Tags -->
+        <meta property="og:title" content="Tracking Records" />
+        <meta property="og:description" content="Track All Your Money Went" />
+        <meta property="og:png" content="https://uang-money-tracker.vercel.app/assets/images/logos/company-non-teks.png" />
+        <meta property="og:url" content="https://uang-money-tracker.vercel.app" />
+        <meta property="og:type" content="website" />
+    </head>
+    <body>
+        <div class="relative mx-auto flex min-h-screen max-w-[640px] flex-col gap-[30px] overflow-hidden bg-uang-black py-[30px] text-white px-5 pb-[69px]">
+            <span class="size-[222px] rounded-full absolute bg-[#292929] top-[-45px] left-[-49px] blur-[55px]"></span>
+            <span class="size-[222px] rounded-full absolute bg-[#292929] top-[436px] right-[-65px] blur-[55px]"></span>
+            <section id="NavTop" class="flex justify-between items-center relative">
+                <a href="home.html" class="shrink-0">
+                    <div class="p-[13px] rounded-full bg-white/10 hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
+                        <img src="assets/images/icons/arrow-left-white.svg" alt="" />
+                    </div>
+                </a>
+                <h1 class="font-semibold">All Items Record</h1>
+                <a href="profile-settings-free.html">
+                    <div class="size-[50px] shrink-0 rounded-full overflow-hidden flex justify-center items-center hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
+                        <img src="assets/images/photos/photo-1.png" alt="image" class="w-full h-full object-cover" />
+                    </div>
+                </a>
+            </section>
+            <header class="flex items-center justify-between relative gap-[38px]">
+                <h2 class="font-bold text-[32px] leading-[36px]">Track All Your Money Went</h2>
+                <a href="choose-category.html" class="shrink-0">
+                    <div class="px-3 py-2 rounded-full bg-white/10 hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
+                        <p class="font-semibold text-sm leading-[21px] text-clip">Add New</p>
+                    </div>
+                </a>
+            </header>
+            <section id="Tabs" class="flex flex-col gap-5 relative">
+                <span id="AlertError" class="bg-uang-red rounded-full px-3 py-2 relative"><p class="font-semibold text-sm leading-[21px]">Free User hanya dapat 5 record per harinya</p></span>
+                <div id="TabButtons" class="grid grid-cols-2 gap-3 p-[10px] rounded-[18px] bg-white/10">
+                    <button type="button" class="active [&.active]:bg-white rounded-[14px] [&.active]:text-uang-black font-semibold py-3 bg-white/10 text-white transition-all duration-300">My Incomes</button>
+                    <button type="button" class="[&.active]:bg-white rounded-[14px] [&.active]:text-uang-black font-semibold py-3 bg-white/10 text-white transition-all duration-300">My Expenses</button>
+                </div>
+                <div class="TabValues">
+                    <div id="ContainerLatestIncome" class="flex flex-col gap-4 relative">
+                        <h3 class="font-semibold text-lg leading-[27px]">Latest Income</h3>
+                        <div id="ListLatestIncome" class="flex flex-col gap-4">
+                            <a href="tracking-records-items-details.html">
+                                <div class="list flex items-center justify-between gap-[1px]">
+                                    <div class="flex items-center gap-[14px]">
+                                        <div class="p-4 rounded-full bg-white/10 shrink-0">
+                                            <img src="assets/images/icons/award-white.svg" alt="icon" class="size-7 shrink-0" />
+                                        </div>
+                                        <div class="flex flex-col gap-[2px]">
+                                            <h4 class="font-semibold">Menang Lomba</h4>
+                                            <p class="text-sm leading-[21px] text-white/50">11 Jan, 2025</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <p class="text-uang-green font-semibold break-words max-w-[110px]">+ $10,000</p>
+                                        <img src="assets/images/icons/arrow-down.svg" alt="icon" class="size-6 shrink-0" />
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="tracking-records-items-details.html">
+                                <div class="list flex items-center justify-between gap-[1px]">
+                                    <div class="flex items-center gap-[14px]">
+                                        <div class="p-4 rounded-full bg-white/10 shrink-0">
+                                            <img src="assets/images/icons/award-white.svg" alt="icon" class="size-7 shrink-0" />
+                                        </div>
+                                        <div class="flex flex-col gap-[2px]">
+                                            <h4 class="font-semibold">Menang Lomba</h4>
+                                            <p class="text-sm leading-[21px] text-white/50">11 Jan, 2025</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <p class="text-uang-green font-semibold break-words max-w-[110px]">+ $10,000</p>
+                                        <img src="assets/images/icons/arrow-down.svg" alt="icon" class="size-6 shrink-0" />
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="tracking-records-items-details.html">
+                                <div class="list flex items-center justify-between gap-[1px]">
+                                    <div class="flex items-center gap-[14px]">
+                                        <div class="p-4 rounded-full bg-white/10 shrink-0">
+                                            <img src="assets/images/icons/award-white.svg" alt="icon" class="size-7 shrink-0" />
+                                        </div>
+                                        <div class="flex flex-col gap-[2px]">
+                                            <h4 class="font-semibold">Menang Lomba</h4>
+                                            <p class="text-sm leading-[21px] text-white/50">11 Jan, 2025</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <p class="text-uang-green font-semibold break-words max-w-[110px]">+ $10,000</p>
+                                        <img src="assets/images/icons/arrow-down.svg" alt="icon" class="size-6 shrink-0" />
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="tracking-records-items-details.html">
+                                <div class="list flex items-center justify-between gap-[1px]">
+                                    <div class="flex items-center gap-[14px]">
+                                        <div class="p-4 rounded-full bg-white/10 shrink-0">
+                                            <img src="assets/images/icons/award-white.svg" alt="icon" class="size-7 shrink-0" />
+                                        </div>
+                                        <div class="flex flex-col gap-[2px]">
+                                            <h4 class="font-semibold">Menang Lomba</h4>
+                                            <p class="text-sm leading-[21px] text-white/50">11 Jan, 2025</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <p class="text-uang-green font-semibold break-words max-w-[110px]">+ $10,000</p>
+                                        <img src="assets/images/icons/arrow-down.svg" alt="icon" class="size-6 shrink-0" />
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="tracking-records-items-details.html">
+                                <div class="list flex items-center justify-between gap-[1px]">
+                                    <div class="flex items-center gap-[14px]">
+                                        <div class="p-4 rounded-full bg-white/10 shrink-0">
+                                            <img src="assets/images/icons/award-white.svg" alt="icon" class="size-7 shrink-0" />
+                                        </div>
+                                        <div class="flex flex-col gap-[2px]">
+                                            <h4 class="font-semibold">Menang Lomba</h4>
+                                            <p class="text-sm leading-[21px] text-white/50">11 Jan, 2025</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <p class="text-uang-green font-semibold break-words max-w-[110px]">+ $10,000</p>
+                                        <img src="assets/images/icons/arrow-down.svg" alt="icon" class="size-6 shrink-0" />
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="tracking-records-items-details.html">
+                                <div class="list flex items-center justify-between gap-[1px]">
+                                    <div class="flex items-center gap-[14px]">
+                                        <div class="p-4 rounded-full bg-white/10 shrink-0">
+                                            <img src="assets/images/icons/brifecase-tick-white.svg" alt="icon" class="size-7 shrink-0" />
+                                        </div>
+                                        <div class="flex flex-col gap-[2px]">
+                                            <h3 class="font-semibold">Freelancing</h3>
+                                            <p class="text-sm leading-[21px] text-white/50">2 Jan, 2025</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <p class="text-uang-green font-semibold break-words max-w-[110px]">+ $2,500</p>
+                                        <img src="assets/images/icons/arrow-down.svg" alt="icon" class="size-6 shrink-0" />
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                    <div id="ContainerLatestExpense" class="flex flex-col gap-4 relative">
+                        <h3 class="font-semibold text-lg leading-[27px]">Latest Expense</h3>
+                        <div id="ListLatestExpense" class="flex flex-col gap-4">
+                            <a href="tracking-records-items-details.html">
+                                <div class="list flex items-center justify-between gap-[1px]">
+                                    <div class="flex items-center gap-[14px]">
+                                        <div class="p-4 rounded-full bg-white/10 shrink-0">
+                                            <img src="assets/images/icons/building-3-white.svg" alt="icon" class="size-7 shrink-0" />
+                                        </div>
+                                        <div class="flex flex-col gap-[2px]">
+                                            <h3 class="font-semibold">House Rent</h3>
+                                            <p class="text-sm leading-[21px] text-white/50">8 Jan, 2025</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <p class="text-uang-red font-semibold break-words max-w-[110px]">- $12,221</p>
+                                        <img src="assets/images/icons/arrow-down.svg" alt="icon" class="size-6 shrink-0" />
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="tracking-records-items-details.html">
+                                <div class="list flex items-center justify-between gap-[1px]">
+                                    <div class="flex items-center gap-[14px]">
+                                        <div class="p-4 rounded-full bg-white/10 shrink-0">
+                                            <img src="assets/images/icons/building-3-white.svg" alt="icon" class="size-7 shrink-0" />
+                                        </div>
+                                        <div class="flex flex-col gap-[2px]">
+                                            <h3 class="font-semibold">House Rent</h3>
+                                            <p class="text-sm leading-[21px] text-white/50">8 Jan, 2025</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <p class="text-uang-red font-semibold break-words max-w-[110px]">- $12,221</p>
+                                        <img src="assets/images/icons/arrow-down.svg" alt="icon" class="size-6 shrink-0" />
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="tracking-records-items-details.html">
+                                <div class="list flex items-center justify-between gap-[1px]">
+                                    <div class="flex items-center gap-[14px]">
+                                        <div class="p-4 rounded-full bg-white/10 shrink-0">
+                                            <img src="assets/images/icons/building-3-white.svg" alt="icon" class="size-7 shrink-0" />
+                                        </div>
+                                        <div class="flex flex-col gap-[2px]">
+                                            <h3 class="font-semibold">House Rent</h3>
+                                            <p class="text-sm leading-[21px] text-white/50">8 Jan, 2025</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <p class="text-uang-red font-semibold break-words max-w-[110px]">- $12,221</p>
+                                        <img src="assets/images/icons/arrow-down.svg" alt="icon" class="size-6 shrink-0" />
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="tracking-records-items-details.html">
+                                <div class="list flex items-center justify-between gap-[1px]">
+                                    <div class="flex items-center gap-[14px]">
+                                        <div class="p-4 rounded-full bg-white/10 shrink-0">
+                                            <img src="assets/images/icons/building-3-white.svg" alt="icon" class="size-7 shrink-0" />
+                                        </div>
+                                        <div class="flex flex-col gap-[2px]">
+                                            <h3 class="font-semibold">House Rent</h3>
+                                            <p class="text-sm leading-[21px] text-white/50">8 Jan, 2025</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <p class="text-uang-red font-semibold break-words max-w-[110px]">- $12,221</p>
+                                        <img src="assets/images/icons/arrow-down.svg" alt="icon" class="size-6 shrink-0" />
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="tracking-records-items-details.html">
+                                <div class="list flex items-center justify-between gap-[1px]">
+                                    <div class="flex items-center gap-[14px]">
+                                        <div class="p-4 rounded-full bg-white/10 shrink-0">
+                                            <img src="assets/images/icons/building-3-white.svg" alt="icon" class="size-7 shrink-0" />
+                                        </div>
+                                        <div class="flex flex-col gap-[2px]">
+                                            <h3 class="font-semibold">House Rent</h3>
+                                            <p class="text-sm leading-[21px] text-white/50">8 Jan, 2025</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <p class="text-uang-red font-semibold break-words max-w-[110px]">- $12,221</p>
+                                        <img src="assets/images/icons/arrow-down.svg" alt="icon" class="size-6 shrink-0" />
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        <script src="js/tabs.js"></script>
+    </body>
+</html>

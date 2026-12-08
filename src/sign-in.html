@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Uang Money Tracker - Sign In</title>
+        <meta name="description" content="Sign In User" />
+        <link href="./output.css" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+        <!-- Favicon -->
+        <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logos/company-non-teks.png" />
+        <link rel="apple-touch-icon" href="assets/images/logos/company-non-teks.png" />
+
+        <!-- Open Graph Meta Tags -->
+        <meta property="og:title" content="Sign In" />
+        <meta property="og:description" content="Sign In User" />
+        <meta property="og:png" content="https://uang-money-tracker.vercel.app/assets/images/logos/company-non-teks.png" />
+        <meta property="og:url" content="https://uang-money-tracker.vercel.app" />
+        <meta property="og:type" content="website" />
+    </head>
+    <body>
+        <form action="home.html">
+            <div class="relative mx-auto flex min-h-screen max-w-[640px] flex-col overflow-hidden bg-uang-black pb-[30px] px-5 text-white">
+                <span class="size-[222px] rounded-full absolute bg-[#292929] top-[-45px] left-[-49px] blur-[55px]"></span>
+                <span class="size-[222px] rounded-full absolute bg-[#292929] top-[436px] right-[-65px] blur-[55px]"></span>
+                <section id="CompanyLogo" class="flex justify-center mt-[110px] relative">
+                    <img src="assets/images/logos/company.svg" alt="icon" class="w-[145px] shrink-0" />
+                </section>
+                <header class="flex flex-col gap-[2px] mt-[80px] relative">
+                    <p class="text-sm leading-[21px] text-white/50">Welcome Back,</p>
+                    <h1 class="font-bold text-[32px] leading-[48px]">Sign In</h1>
+                </header>
+                <section id="Inputs" class="flex flex-col gap-5 mt-[30px] relative">
+                    <label id="EmailAddress" class="relative h-[69px] overflow-hidden rounded-[20px] py-[12px] focus-within:ring-[2px] focus-within:ring-uang-blue bg-white/10 transition-all duration-300">
+                        <img src="assets/images/icons/sms-white.svg" alt="icon" class="absolute left-[16px] top-1/2 size-6 shrink-0 -translate-y-1/2" />
+                        <div class="w-px h-[45px] bg-white/20 absolute left-[52px]"></div>
+                        <input autocomplete="new-password" placeholder="" type="email" class="peer absolute bottom-0 left-0 right-0 top-0 bg-transparent pb-[12px] pl-[64px] pt-[33px] font-semibold focus:outline-none pr-3" />
+                        <h2 class="absolute left-[64px] text-sm leading-[21px] font-normal text-white/50 transition-all duration-300 peer-placeholder-shown:top-1/2 peer-placeholder-shown:font-normal peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:text-base peer-placeholder-shown:leading-6 peer-focus:top-[12px] peer-focus:font-normal peer-focus:-translate-y-0 peer-focus:text-sm peer-focus:leading-[21px]">Email Address</h2>
+                    </label>
+                    <div class="flex flex-col gap-1">
+                        <label id="Password" class="relative h-[69px] overflow-hidden rounded-[20px] py-[12px] focus-within:ring-[2px] focus-within:ring-uang-blue bg-white/10 transition-all duration-300">
+                            <img src="assets/images/icons/lock-white.svg" alt="icon" class="absolute left-[16px] top-1/2 size-6 shrink-0 -translate-y-1/2" />
+                            <div class="w-px h-[45px] bg-white/20 absolute left-[52px]"></div>
+                            <input placeholder="" type="password" class="peer absolute bottom-0 left-0 right-0 top-0 bg-transparent pb-[12px] pl-[64px] pt-[33px] font-semibold focus:outline-none pr-3" />
+                            <h2 class="absolute left-[64px] text-sm leading-[21px] font-normal text-white/50 transition-all duration-300 peer-placeholder-shown:top-1/2 peer-placeholder-shown:font-normal peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:text-base peer-placeholder-shown:leading-6 peer-focus:top-[12px] peer-focus:font-normal peer-focus:-translate-y-0 peer-focus:text-sm peer-focus:leading-[21px]">Password</h2>
+                        </label>
+                        <p class="text-sm leading-[21px] text-uang-red">Password salah silahkan coba lagi ya</p>
+                    </div>
+                </section>
+                <section id="Buttons" class="flex flex-col gap-[23px] mt-5 relative">
+                    <button type="submit" class="bg-uang-blue rounded-full py-4 text-white flex justify-center font-semibold leading-[24px]">Sign In to My Account</button>
+                    <div class="relative">
+                        <hr class="border-white/20" />
+                        <span class="absolute left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 px-[5px] bg-uang-black text-sm leading-[21px] text-white/50">OR</span>
+                    </div>
+                    <a href="sign-up.html">
+                        <div class="bg-white/10 rounded-full py-4 text-white flex justify-center font-semibold leading-[24px] hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">Sign Up</div>
+                    </a>
+                </section>
+            </div>
+        </form>
+    </body>
+</html>
