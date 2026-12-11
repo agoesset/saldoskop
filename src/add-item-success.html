@@ -3,26 +3,22 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Uang Money Tracker - Add Item Success</title>
+        <title>Saldoskop - Add Item Success</title>
         <meta name="description" content="New Record Added" />
-        <link href="./output.css" rel="stylesheet" />
+        <link href="./input.css" rel="stylesheet" />
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
         <!-- Favicon -->
-        <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logos/company-non-teks.png" />
-        <link rel="apple-touch-icon" href="assets/images/logos/company-non-teks.png" />
+        <link rel="icon" type="image/svg+xml" sizes="any" href="assets/images/logos/saldoskop.svg" />
+        <link rel="apple-touch-icon" href="assets/images/logos/saldoskop-touch.png" />
 
         <!-- Open Graph Meta Tags -->
         <meta property="og:title" content="Add Item Success" />
         <meta property="og:description" content="New Record Added" />
-        <meta property="og:png" content="https://uang-money-tracker.vercel.app/assets/images/logos/company-non-teks.png" />
-        <meta property="og:url" content="https://uang-money-tracker.vercel.app" />
         <meta property="og:type" content="website" />
     </head>
     <body>
         <div class="relative mx-auto flex min-h-screen max-w-[640px] flex-col overflow-hidden bg-uang-black text-white justify-center py-[30px]">
-            <span class="size-[222px] rounded-full absolute bg-[#292929] top-[-45px] left-[-49px] blur-[55px]"></span>
-            <span class="size-[222px] rounded-full absolute bg-[#292929] top-[436px] right-[-65px] blur-[55px]"></span>
             <div class="flex flex-col items-center gap-[40px] relative">
                 <img src="assets/images/icons/verify-white-fill.svg" alt="icon" class="size-[120px] shrink-0" />
                 <header class="flex flex-col gap-[10px] max-w-[278px]">
@@ -30,12 +26,12 @@
                     <p class="text-center text-white/50">We help you to track your money and getting richer faster</p>
                 </header>
                 <section id="Buttons" class="flex flex-col gap-3">
-                    <a href="choose-category.html">
+                    <a href="/transactions/new">
                         <div class="w-[200px] py-4 rounded-full bg-uang-blue">
                             <p class="text-center font-semibold">Add New Record</p>
                         </div>
                     </a>
-                    <a href="tracking-records.html">
+                    <a href="/transactions">
                         <div class="w-[200px] py-4 rounded-full bg-white/10 hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
                             <p class="text-center font-semibold">My Records</p>
                         </div>
@@ -44,6 +40,6 @@
             </div>
         </div>
         <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-        <script src="js/swiper-add-new-item.js"></script>
+        <script type="module" src="js/swiper-add-new-item.js"></script>
     </body>
 </html>

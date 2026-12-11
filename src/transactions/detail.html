@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Saldoskop - Tracking Records Items Details</title>
+        <meta name="description" content="Item Details" />
+        <link href="/input.css" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+        <!-- Favicon -->
+        <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/logos/saldoskop.svg" />
+        <link rel="apple-touch-icon" href="/assets/images/logos/saldoskop-touch.png" />
+
+        <!-- Open Graph Meta Tags -->
+        <meta property="og:title" content="Tracking Records Items Details" />
+        <meta property="og:description" content="Item Details" />
+        <meta property="og:type" content="website" />
+    </head>
+    <body>
+        <div class="money-shell">
+            <header class="money-subpage-header">
+                <a id="detail-back" href="/transactions" class="money-icon-button" aria-label="Kembali"><img src="/assets/images/icons/arrow-left-white.svg" alt="" /></a>
+                <h1>Detail transaksi</h1>
+                <a id="edit-record" class="money-text-link" hidden>Edit</a>
+            </header>
+            <main class="money-detail">
+                <section id="Photo" class="w-full h-[300px] rounded-[30px] overflow-hidden flex justify-center items-center">
+                    <img src="/assets/images/thumbnails/items-details-1.png" alt="image" class="w-full h-full object-cover" />
+                </section>
+                <section id="ListDetails" class="flex flex-col gap-4">
+                    <div data-field="name" class="list flex items-center gap-3 py-3 px-4 rounded-[20px] bg-white/10">
+                        <img src="/assets/images/icons/note-favorite-white.svg" alt="icon" class="size-6 shrink-0" />
+                        <div class="h-[45px] w-px bg-white/20"></div>
+                        <div>
+                            <h2 class="text-sm leading-[21px] text-white/50">Catatan</h2>
+                            <p class="font-semibold">Baju Anak Ulang Tahun</p>
+                        </div>
+                    </div>
+                    <div data-field="amount" class="list flex items-center gap-3 py-3 px-4 rounded-[20px] bg-white/10">
+                        <img src="/assets/images/icons/dollar-circle-white.svg" alt="icon" class="size-6 shrink-0" />
+                        <div class="h-[45px] w-px bg-white/20"></div>
+                        <div>
+                            <h2 class="text-sm leading-[21px] text-white/50">Nominal</h2>
+                            <p class="font-semibold">18,293|</p>
+                        </div>
+                    </div>
+                    <hr class="border-white/20" />
+                    <div data-field="type" class="list flex items-center gap-3 py-3 px-4 rounded-[20px] bg-white/10">
+                        <img src="/assets/images/icons/menu-board-white.svg" alt="icon" class="size-6 shrink-0" />
+                        <div class="h-[45px] w-px bg-white/20"></div>
+                        <div>
+                            <h2 class="text-sm leading-[21px] text-white/50">Jenis</h2>
+                            <p class="font-semibold">Expense</p>
+                        </div>
+                    </div>
+                    <div data-field="category" class="list flex items-center gap-3 py-3 px-4 rounded-[20px] bg-white/10">
+                        <img src="/assets/images/icons/note-white.svg" alt="icon" class="size-6 shrink-0" />
+                        <div class="h-[45px] w-px bg-white/20"></div>
+                        <div>
+                            <h2 class="text-sm leading-[21px] text-white/50">Kategori</h2>
+                            <p class="font-semibold">Shopping</p>
+                        </div>
+                    </div>
+                    <div class="list flex items-center gap-3 py-3 px-4 rounded-[20px] bg-white/10">
+                        <img src="/assets/images/icons/note-white.svg" alt="icon" class="size-6 shrink-0" />
+                        <div class="h-[45px] w-px bg-white/20"></div>
+                        <div>
+                            <h2 class="text-sm leading-[21px] text-white/50">Sub Category</h2>
+                            <p class="font-semibold">Groceries</p>
+                        </div>
+                    </div>
+                    <hr class="border-white/20" />
+                    <div data-field="wallet" class="list flex items-center gap-3 py-3 px-4 rounded-[20px] bg-white/10">
+                        <img src="/assets/images/icons/cards-white.svg" alt="" class="size-6 shrink-0" />
+                        <div class="h-[45px] w-px bg-white/20"></div>
+                        <div>
+                            <h2 class="text-sm leading-[21px] text-white/50">Dompet</h2>
+                            <p class="font-semibold">Tanpa dompet</p>
+                        </div>
+                    </div>
+                    <div data-field="date" class="list flex items-center gap-3 py-3 px-4 rounded-[20px] bg-white/10">
+                        <img src="/assets/images/icons/calendar-white.svg" alt="icon" class="size-6 shrink-0" />
+                        <div class="h-[45px] w-px bg-white/20"></div>
+                        <div>
+                            <h2 class="text-sm leading-[21px] text-white/50">Tanggal</h2>
+                            <p class="font-semibold">23 Jan, 2030</p>
+                        </div>
+                    </div>
+                    <div class="list flex items-center gap-3 py-3 px-4 rounded-[20px] bg-white/10">
+                        <img src="/assets/images/icons/receipt-search-white.svg" alt="icon" class="size-6 shrink-0" />
+                        <div class="h-[45px] w-px bg-white/20"></div>
+                        <div>
+                            <h2 class="text-sm leading-[21px] text-white/50">Payment Status</h2>
+                            <p class="font-semibold">Terbayar Lunas</p>
+                        </div>
+                    </div>
+                </section>
+                <button type="button" id="delete-record" class="money-danger-secondary" hidden>Hapus transaksi</button>
+            </main>
+            <dialog id="delete-record-dialog" class="money-dialog" aria-labelledby="delete-record-title" aria-describedby="delete-record-copy">
+                <h2 id="delete-record-title">Hapus transaksi ini?</h2>
+                <p id="delete-record-copy"></p>
+                <p id="delete-record-error" class="wallet-error" role="alert" hidden></p>
+                <div class="money-dialog-actions">
+                    <button type="button" id="cancel-delete-record" class="record-control" autofocus>Batal</button>
+                    <button type="button" id="confirm-delete-record" class="money-danger">Hapus transaksi</button>
+                </div>
+            </dialog>
+            <nav class="money-nav" aria-label="Navigasi utama" data-section="report" hidden></nav>
+        </div>
+        <script type="module" src="/js/tabs.js"></script>
+        <script type="module" src="/js/record-type.js"></script>
+        <script type="module" src="/js/ledger.js"></script>
+    </body>
+</html>

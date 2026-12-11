@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Prototipe Alur Transaksi · Saldoskop</title>
+    <link rel="icon" href="../../assets/images/logos/saldoskop.svg">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="../../input.css">
+    <link rel="stylesheet" href="./prototype.css">
+</head>
+<body>
+    <div class="money-shell prototype-shell">
+        <header class="money-subpage-header">
+            <button type="button" class="money-icon-button" id="back" aria-label="Kembali" hidden>
+                <img src="../../assets/images/icons/arrow-left-white.svg" alt="">
+            </button>
+            <a class="money-brand prototype-brand" href="#home" data-page="home" aria-label="Saldoskop, Beranda">
+                <img src="../../assets/images/logos/saldoskop.svg" alt="">
+            </a>
+            <h1 id="page-title" tabindex="-1">Transaksi</h1>
+            <button type="button" class="money-icon-button money-icon-accent" id="header-add" aria-label="Tambah transaksi">+</button>
+        </header>
+        <aside id="notice" class="prototype-notice" hidden>
+            <p id="notice-text" role="status"></p>
+            <button type="button" class="money-text-link" id="notice-record" hidden>Lihat transaksi</button>
+            <button type="button" class="prototype-close" id="notice-close" aria-label="Tutup pemberitahuan">×</button>
+        </aside>
+        <main>
+            <section data-screen="home" class="money-detail" hidden>
+                <section class="money-summary">
+                    <div class="money-summary-overview">
+                        <div class="money-net"><span>Total saldo dompet</span><strong id="home-balance"></strong></div>
+                        <img class="money-summary-mascot" src="../../assets/images/illustrations/saldoskop-teleskop.webp" alt="" width="320" height="320">
+                    </div>
+                    <a href="#wallets" class="money-text-link" data-page="wallets">Lihat dompet ›</a>
+                </section>
+                <h2 class="prototype-heading">Transaksi terakhir</h2>
+                <div id="home-records" class="money-record-list"></div>
+                <div class="prototype-home-actions">
+                    <a class="money-text-link" href="#history" data-page="history">Buka riwayat ›</a>
+                    <button type="button" class="money-text-link" id="reset-demo">Reset contoh</button>
+                </div>
+            </section>
+
+            <section id="history" class="money-history" data-screen="transactions" aria-label="Riwayat dan laporan">
+                <nav class="money-view-tabs" aria-label="Tampilan transaksi">
+                    <a href="#history" data-page="history" aria-current="page">Riwayat</a>
+                    <a href="#report" data-page="report">Laporan</a>
+                </nav>
+                <div class="record-month">
+                    <button type="button" id="previous-month" class="record-control" aria-label="Bulan sebelumnya">‹</button>
+                    <button type="button" id="month" class="record-control calendar-trigger">
+                        <img src="../../assets/images/icons/calendar-white.svg" alt=""><span data-calendar-value></span>
+                    </button>
+                    <button type="button" id="next-month" class="record-control" aria-label="Bulan berikutnya">›</button>
+                    <button type="button" id="current-month" class="money-text-link">Bulan demo</button>
+                </div>
+                <div class="record-filters">
+                    <div class="record-search" id="search-group">
+                        <input type="search" id="search" class="record-control" aria-label="Cari transaksi" placeholder="Cari catatan, kategori, atau dompet">
+                        <button type="button" id="clear-search" aria-label="Hapus pencarian" hidden>×</button>
+                    </div>
+                    <button type="button" id="history-type" class="record-control">Semua jenis</button>
+                    <button type="button" id="history-category" class="record-control">Semua kategori</button>
+                    <button type="button" id="report-type" class="record-control record-control-full" hidden>Pengeluaran</button>
+                </div>
+                <div class="prototype-list-heading" id="history-heading">
+                    <h2 id="activity-title" class="prototype-heading">Transaksi bulan ini</h2>
+                    <span id="activity-count"></span>
+                </div>
+                <button type="button" class="prototype-week-filter money-text-link" id="history-week" hidden></button>
+                <div id="activity" class="money-record-list"></div>
+            </section>
+
+            <section data-screen="wallets" class="money-detail" hidden>
+                <p class="prototype-help">Saldo dompet mengikuti transaksi yang terhubung.</p>
+                <div id="wallet-list" class="wallet-list"></div>
+                <button type="button" class="money-primary" id="wallet-add">Catat transaksi</button>
+            </section>
+
+            <section data-screen="categories" class="money-detail" hidden>
+                <div id="category-list"></div>
+            </section>
+
+            <section data-screen="detail" class="money-detail" hidden>
+                <div class="prototype-detail-sum">
+                    <img id="detail-icon" class="record-icon" alt="">
+                    <h2 id="detail-name"></h2>
+                    <strong id="detail-amount"></strong>
+                </div>
+                <dl class="prototype-detail-fields">
+                    <div><dt>Jenis</dt><dd id="detail-type"></dd></div>
+                    <div><dt>Kategori</dt><dd id="detail-category"></dd></div>
+                    <div><dt>Dompet</dt><dd id="detail-wallet"></dd></div>
+                    <div><dt>Tanggal</dt><dd id="detail-date"></dd></div>
+                </dl>
+                <div id="detail-impact" class="prototype-impact"></div>
+                <div class="prototype-row-actions">
+                    <button type="button" id="edit" class="money-primary">Edit transaksi</button>
+                    <button type="button" id="delete" class="prototype-delete">
+                        <img src="../../assets/images/icons/trash-white.svg" alt=""> Hapus
+                    </button>
+                </div>
+            </section>
+
+            <section data-screen="form" hidden>
+                <form id="entry-form" class="transaction-form prototype-entry" novalidate>
+                    <fieldset class="entry-type">
+                        <legend class="sr-only">Jenis transaksi</legend>
+                        <label><input class="sr-only" type="radio" name="type" value="expense" checked>Pengeluaran</label>
+                        <label><input class="sr-only" type="radio" name="type" value="income">Pemasukan</label>
+                    </fieldset>
+                    <section class="money-amount-panel" aria-label="Nominal">
+                        <output id="calculation" for="amount" aria-hidden="true"></output>
+                        <label class="amount-field">
+                            <span class="sr-only">Nominal transaksi</span>
+                            <span class="amount-counter" aria-hidden="true"><span class="amount-currency">Rp</span><span id="counter-digits"></span></span>
+                            <input id="amount" name="amount" inputmode="numeric" type="text" maxlength="16" autocomplete="off" aria-describedby="amount-error">
+                        </label>
+                        <span id="counter-announcement" class="sr-only" aria-live="polite"></span>
+                        <p id="amount-error" role="alert" hidden></p>
+                    </section>
+                    <div class="entry-fields">
+                        <div class="category-field">
+                            <button type="button" id="entry-category" aria-describedby="category-error">Pilih kategori</button>
+                            <div id="quick-categories" class="quick-categories" role="group" aria-label="Kategori cepat"></div>
+                        </div>
+                        <p id="category-error" role="alert" hidden></p>
+                        <button type="button" id="entry-wallet" class="record-control" aria-describedby="wallet-estimate">Dompet/Sumber dana</button>
+                        <span id="wallet-estimate" class="sr-only"></span>
+                        <div class="entry-date-controls">
+                            <button type="button" class="calendar-trigger" id="entry-date">
+                                <img src="../../assets/images/icons/calendar-white.svg" alt=""><span data-calendar-value></span>
+                            </button>
+                            <button type="button" class="entry-shortcut" id="entry-date-shortcut">Kemarin?</button>
+                        </div>
+                        <label class="entry-note">
+                            <img src="../../assets/images/icons/edit-white.svg" alt=""><span class="sr-only">Catatan (opsional)</span>
+                            <input name="note" type="text" maxlength="120" placeholder="Catatan…">
+                        </label>
+                    </div>
+                    <div class="keypad" aria-label="Kalkulator nominal">
+                        <button type="button" data-key="clear" aria-label="Hapus semua angka">AC</button>
+                        <button type="button" data-key="×" aria-label="Kali">×</button>
+                        <button type="button" data-key="÷" aria-label="Bagi">÷</button>
+                        <button type="button" data-key="backspace" aria-label="Hapus digit">⌫</button>
+                        <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
+                        <button type="button" data-key="−" aria-label="Kurang">−</button>
+                        <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
+                        <button type="button" data-key="+" aria-label="Tambah angka">+</button>
+                        <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
+                        <button type="button" data-key="0">0</button><button type="button" data-key="000">000</button>
+                        <button type="submit" class="keypad-save" aria-label="Simpan transaksi"><span class="keypad-check" aria-hidden="true"></span></button>
+                    </div>
+                </form>
+            </section>
+        </main>
+        <nav class="money-nav" aria-label="Navigasi utama">
+            <span class="money-nav-surface mask-hole" aria-hidden="true"></span>
+            <a href="#home" data-page="home" data-destination="home"><span class="money-nav-frame"><span class="money-nav-icon"></span></span>Beranda</a>
+            <a href="#wallets" data-page="wallets" data-destination="wallets"><span class="money-nav-frame"><span class="money-nav-icon"></span></span>Dompet</a>
+            <a href="#form" class="money-nav-add" id="nav-add" data-destination="add" aria-label="Tambah transaksi">
+                <img src="../../assets/images/icons/note-favorite-black-bg-yellow.svg" alt="" width="60" height="60">
+            </a>
+            <a href="#categories" data-page="categories" data-destination="categories"><span class="money-nav-frame"><span class="money-nav-icon"></span></span>Kategori</a>
+            <a href="#report" data-page="report" data-destination="report"><span class="money-nav-frame"><span class="money-nav-icon"></span></span>Laporan</a>
+        </nav>
+    </div>
+    <dialog id="confirmation" class="prototype-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-copy">
+        <div class="prototype-dialog-body">
+            <span class="prototype-dialog-icon" aria-hidden="true"></span>
+            <h2 id="confirm-title"></h2>
+            <p id="confirm-copy"></p>
+            <div class="prototype-impact" id="confirm-impact" hidden></div>
+            <form method="dialog" class="prototype-row-actions">
+                <button type="submit" class="record-control" value="cancel" id="confirm-cancel" autofocus>Batal</button>
+                <button type="submit" class="prototype-danger-primary" value="confirm" id="confirm-action">Hapus transaksi</button>
+            </form>
+        </div>
+    </dialog>
+    <template id="record-template">
+        <button type="button" class="record-row prototype-record">
+            <img class="record-icon" alt="">
+            <span><strong data-name></strong><small class="record-meta" data-meta></small></span>
+            <strong data-amount></strong>
+        </button>
+    </template>
+    <script type="module" src="./prototype.js"></script>
+</body>
+</html>

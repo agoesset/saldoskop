@@ -1,0 +1,848 @@
+import { recordCategories, categoryLabels as labels } from "./record-categories.js";
+import { attachCalendar, formatCalendarValue as formatDate, localDate, shiftCalendarMonth } from "./calendar.js";
+import { attachDropdown } from "./dropdown.js";
+import { readWallets, walletStorageKey } from "./wallet-store.ts";
+import { readTransactions, saveTransaction, deleteTransaction } from "./transaction-store.ts";
+import { user } from "./auth.ts";
+import "./navigation.js";
+
+const currency = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
+const digitsFormat = new Intl.NumberFormat("id-ID");
+const compactMoney = new Intl.NumberFormat("id-ID", { notation: "compact", maximumFractionDigits: 1 });
+const typeLabels = { expense: "Pengeluaran", income: "Pemasukan" };
+const params = new URLSearchParams(location.search);
+const recordId = params.get("id");
+
+function readRecords() {
+    try {
+        return readTransactions();
+    } catch {
+        console.warn("Penyimpanan transaksi lokal tidak dapat dibaca.");
+        return [];
+    }
+}
+
+function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+}
+
+function categoryOptions(type) {
+    const options = type === "all"
+        ? [...recordCategories.expense, ...recordCategories.income]
+        : recordCategories[type];
+    return options.map(([value, icon]) => ({ value, label: labels[value], icon: `/assets/images/icons/${icon}` }));
+}
+
+function availableWallets() {
+    try {
+        return readWallets();
+    } catch {
+        return [];
+    }
+}
+
+function walletNameIndex() {
+    return new Map(availableWallets().map(({ id, name }) => [id, name]));
+}
+
+function transactionWalletName(record, names) {
+    return record.walletId ? names.get(record.walletId) ?? "Dompet tidak tersedia" : "";
+}
+
+function recordUrl(page, record, { type = "all", category = "", from = "", week = "", month = "" } = {}) {
+    const query = new URLSearchParams({ id: record.id });
+    if (type !== "all") query.set("type", type);
+    if (category) query.set("category", category);
+    if (from === "home") query.set("from", from);
+    if (week) query.set("week", week);
+    if (month) query.set("month", month);
+    return `/${page}?${query}`;
+}
+
+function recordContext() {
+    const type = params.get("type");
+    return {
+        type: Object.hasOwn(typeLabels, type) ? type : "all",
+        category: params.get("category") ?? "",
+        from: params.get("from") === "home" ? "home" : "",
+        week: /^[1-5]$/.test(params.get("week") ?? "") ? params.get("week") : "",
+        month: /^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(params.get("month") ?? "") ? params.get("month") : "",
+    };
+}
+
+function historyUrl(month, type = "all", category = "", report = false, week = "") {
+    const query = new URLSearchParams({ month });
+    if (type !== "all") query.set("type", type);
+    if (category) query.set("category", category);
+    if (week) query.set("week", week);
+    return `${report ? "/reports" : "/transactions"}?${query}`;
+}
+
+function newestFirst(items) {
+    return items.toSorted((left, right) => right.date.localeCompare(left.date) || right.createdAt - left.createdAt);
+}
+
+function recordRow(record, context, walletNames) {
+    const row = element("a", undefined, "record-row");
+    row.href = recordUrl("transactions/detail", record, context);
+    const icon = element("img", undefined, "record-icon");
+    const category = recordCategories[record.type].find(([name]) => name === record.category);
+    icon.src = `/assets/images/icons/${category?.[1] ?? "note-white.svg"}`;
+    icon.alt = "";
+    const identity = element("div");
+    const metadata = [labels[record.category], transactionWalletName(record, walletNames), formatDate(record.date)];
+    identity.append(
+        element("strong", record.note || labels[record.category]),
+        element("span", metadata.filter(Boolean).join(" · "), "record-meta"),
+    );
+    const positive = record.type === "income";
+    row.append(icon, identity, element("strong", `${positive ? "+" : "−"}${currency.format(record.amount)}`, positive ? "text-uang-green" : "record-expense"));
+    return row;
+}
+
+function renderHome(list) {
+    const now = new Date();
+    const today = localDate(now);
+    now.setDate(now.getDate() - 29);
+    const start = localDate(now);
+    let entries;
+    const error = document.querySelector("#home-load-error");
+    try {
+        entries = readTransactions();
+        error.hidden = true;
+    } catch {
+        error.hidden = false;
+        list.replaceChildren();
+        document.querySelector("#NoLatestRecords").hidden = true;
+        ["#home-income", "#home-expense", "#home-net"].forEach((field) => {
+            document.querySelector(field).textContent = "—";
+        });
+        return;
+    }
+    const totals = { income: 0, expense: 0 };
+    entries.forEach((entry) => {
+        if (entry.date >= start && entry.date <= today) totals[entry.type] += entry.amount;
+    });
+    document.querySelector("#home-income").textContent = currency.format(totals.income);
+    document.querySelector("#home-expense").textContent = currency.format(totals.expense);
+    document.querySelector("#home-net").textContent = currency.format(totals.income - totals.expense);
+    const walletNames = walletNameIndex();
+    list.replaceChildren(...newestFirst(entries).slice(0, 5).map((record) => recordRow(record, { from: "home" }, walletNames)));
+    document.querySelector("#NoLatestRecords").hidden = entries.length > 0;
+}
+
+function emptyState(title, description, action, mascot) {
+    const panel = element("div", undefined, "money-empty");
+    const icon = element("img", undefined, mascot ? "money-empty-mascot" : "");
+    icon.src = mascot
+        ? `/assets/images/illustrations/${mascot}.webp`
+        : "/assets/images/icons/note-favorite-white.svg";
+    icon.alt = "";
+    const content = element("div");
+    content.append(element("h3", title), element("p", description), action);
+    panel.append(icon, content);
+    return panel;
+}
+
+function initHistory() {
+    const reportView = location.pathname === "/reports" || params.get("view") === "report";
+    const search = document.querySelector("#search");
+    const clearSearch = document.querySelector("#clear-search");
+    const typeTrigger = document.querySelector("#type-filter");
+    const categoryTrigger = document.querySelector("#category-filter");
+    const list = document.querySelector("#activity");
+    const historyLink = document.querySelector("#history-link");
+    const reportLink = document.querySelector("#report-link");
+    const addLink = document.querySelector("#history-add");
+    const navReportLink = document.querySelector('.money-nav [data-destination="report"]');
+    const navAddLink = document.querySelector('.money-nav [data-destination="add"]');
+    const notice = document.querySelector("#notice");
+    const exportButton = document.querySelector("#export-excel");
+    const exportStatus = document.querySelector("#export-status");
+    document.title = `Saldoskop - ${reportView ? "Laporan" : "Riwayat"}`;
+    const requestedMonth = params.get("month") ?? "";
+    const requestedType = params.get("type");
+    const searchKey = "uang.history.search";
+    if (!reportView) {
+        try { search.value = sessionStorage.getItem(searchKey) ?? ""; } catch { /* Search still works without storage. */ }
+    }
+    let week = recordContext().week;
+    let previousMonth;
+    const typeOptions = Object.entries(typeLabels).map(([value, label]) => ({ value, label }));
+    const defaultType = reportView ? "expense" : "all";
+    const type = attachDropdown(typeTrigger, {
+        label: "Jenis transaksi",
+        options: reportView ? typeOptions : [{ value: "all", label: "Semua jenis" }, ...typeOptions],
+        value: Object.hasOwn(typeLabels, requestedType) ? requestedType : defaultType,
+        onSelect: () => {
+            if (!reportView) refreshCategories();
+            render();
+        },
+    });
+    const category = attachDropdown(categoryTrigger, { label: "Kategori", onSelect: render });
+
+    const month = attachCalendar(document.querySelector("#month"), {
+        value: /^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(requestedMonth) ? requestedMonth : localDate().slice(0, 7),
+        mode: "month",
+        onSelect: render,
+    });
+    (reportView ? reportLink : historyLink).setAttribute("aria-current", "page");
+    if (reportView) {
+        search.closest(".record-search").hidden = true;
+        categoryTrigger.hidden = true;
+        typeTrigger.classList.add("record-control-full");
+    } else {
+        refreshCategories(params.get("category") ?? "");
+    }
+
+    function refreshCategories(value = category.value) {
+        category.setOptions([{ value: "", label: "Semua kategori" }, ...categoryOptions(type.value)], value);
+    }
+
+    function render() {
+        if (previousMonth && previousMonth !== month.value) week = "";
+        previousMonth = month.value;
+        const current = historyUrl(month.value, type.value, category.value, reportView, week);
+        if (location.href !== new URL(current, location.href).href) history.replaceState(null, "", current);
+        historyLink.href = historyUrl(month.value, type.value, category.value, false, week);
+        reportLink.href = historyUrl(month.value, type.value, "", true, week);
+        const addParams = new URLSearchParams({ return: reportView ? "report" : "history", month: month.value, type: type.value });
+        if (category.value) addParams.set("category", category.value);
+        if (week) addParams.set("week", week);
+        addLink.href = `/transactions/new?${addParams}`;
+        navReportLink.href = reportLink.href;
+        navReportLink.setAttribute("aria-current", reportView ? "page" : "location");
+        navAddLink.href = addLink.href;
+        clearSearch.hidden = !search.value;
+        list.replaceChildren();
+        let items;
+        try {
+            items = readTransactions().filter((record) => record.date.startsWith(month.value)
+                && (type.value === "all" || record.type === type.value));
+        } catch {
+            document.querySelector("#weekly-report").hidden = true;
+            const retry = element("button", "Muat ulang", "money-text-link");
+            retry.type = "button";
+            retry.addEventListener("click", () => location.reload());
+            list.append(emptyState("Transaksi gagal dimuat", "Periksa koneksi dan coba lagi.", retry));
+            return;
+        }
+        if (reportView) {
+            renderReport(items, month.value, type.value, list, week, (selected) => {
+                week = selected;
+                render();
+                document.querySelector(`#report-week-${selected || "all"}`)?.focus({ preventScroll: true });
+            });
+            return;
+        }
+
+        const query = search.value.trim().toLocaleLowerCase("id-ID");
+        try { sessionStorage.setItem(searchKey, search.value); } catch { /* Search still works without storage. */ }
+        const walletNames = walletNameIndex();
+        const visible = items.filter((record) => (!week || recordWeek(record) === Number(week))
+            && (!category.value || record.category === category.value)
+            && `${labels[record.category]} ${record.note} ${record.amount} ${transactionWalletName(record, walletNames)}`
+                .toLocaleLowerCase("id-ID").includes(query));
+        const clearWeek = document.querySelector("#clear-week");
+        clearWeek.hidden = !week;
+        if (week) clearWeek.textContent = `Minggu ${week} ×`;
+        notice.textContent = `${visible.length} transaksi ditemukan`;
+        if (visible.length) {
+            let day;
+            let group;
+            newestFirst(visible).forEach((record) => {
+                if (day !== record.date) {
+                    day = record.date;
+                    group = element("section", undefined, "record-group");
+                    group.append(element("h2", formatDate(day)));
+                    list.append(group);
+                }
+                group.append(recordRow(record, { type: type.value, category: category.value, week, month: month.value }, walletNames));
+            });
+        } else if (query || type.value !== "all" || category.value || week) {
+            const reset = element("button", "Hapus filter", "money-text-link");
+            reset.type = "button";
+            reset.addEventListener("click", () => {
+                search.value = "";
+                week = "";
+                type.value = "all";
+                refreshCategories("");
+                render();
+                search.focus();
+            });
+            list.append(emptyState("Tidak ada hasil", "Coba kata kunci atau kategori lain.", reset));
+        } else {
+            const add = element("a", "Catat transaksi", "money-text-link");
+            add.href = addLink.href;
+            list.append(emptyState("Belum ada transaksi bulan ini", "Transaksi yang disimpan akan muncul di sini.", add, "saldoskop-teleskop"));
+        }
+    }
+
+    function shiftMonth(offset) {
+        month.value = shiftCalendarMonth(month.value, offset);
+        render();
+    }
+
+    document.querySelector("#previous-month").addEventListener("click", () => shiftMonth(-1));
+    document.querySelector("#clear-week").addEventListener("click", () => {
+        week = "";
+        render();
+        search.focus();
+    });
+    document.querySelector("#next-month").addEventListener("click", () => shiftMonth(1));
+    document.querySelector("#current-month").addEventListener("click", () => {
+        month.value = localDate().slice(0, 7);
+        render();
+    });
+    search.addEventListener("input", render);
+    clearSearch.addEventListener("click", () => {
+        search.value = "";
+        render();
+        search.focus();
+    });
+    exportButton.addEventListener("click", async () => {
+        exportButton.disabled = true;
+        exportButton.textContent = "Menyiapkan Excel…";
+        exportStatus.hidden = true;
+        try {
+            const { exportExcel } = await import("./excel-export.js");
+            await exportExcel();
+            exportStatus.textContent = "Unduhan Excel dimulai.";
+        } catch {
+            exportStatus.textContent = "Ekspor Excel gagal. Coba lagi.";
+        } finally {
+            exportStatus.hidden = false;
+            exportButton.textContent = "Ekspor Excel";
+            exportButton.disabled = false;
+        }
+    });
+    window.addEventListener("storage", render);
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted) render();
+    });
+    render();
+}
+
+function renderReport(items, month, type, activity, week, selectWeek) {
+    const sum = items.reduce((total, record) => total + record.amount, 0);
+    document.querySelector("#weekly-title").textContent = `Total ${typeLabels[type].toLowerCase()}`;
+    document.querySelector("#report-total").textContent = currency.format(sum);
+    document.querySelector("#weekly-report").hidden = false;
+    renderWeeklyReport(items, month, week, selectWeek);
+    if (!items.length) {
+        const add = element("a", "Catat transaksi", "money-text-link");
+        add.href = document.querySelector("#history-add").href;
+        activity.append(emptyState("Belum ada data untuk laporan", "Catat transaksi untuk melihat rincian per kategori.", add, "saldoskop-laporan"));
+        return;
+    }
+    const visible = week ? items.filter((record) => recordWeek(record) === Number(week)) : items;
+    if (!visible.length) {
+        activity.append(element("p", "Belum ada transaksi pada minggu ini.", "record-meta"));
+        return;
+    }
+    activity.append(element("h2", "Rincian per kategori", "report-category-title"));
+    const subtotal = new Map();
+    visible.forEach((record) => subtotal.set(record.category, (subtotal.get(record.category) ?? 0) + record.amount));
+    const visibleSum = visible.reduce((total, record) => total + record.amount, 0);
+    const ranked = [...recordCategories[type]]
+        .map(([name]) => [name, subtotal.get(name) ?? 0])
+        .filter(([, total]) => total > 0)
+        .sort(([, left], [, right]) => right - left);
+
+    ranked.forEach(([name, total]) => {
+        const share = total / visibleSum * 100;
+        const link = element("a", undefined, "report-row");
+        link.href = historyUrl(month, type, name, false, week);
+        const progress = element("progress");
+        progress.max = 100;
+        progress.value = share;
+        progress.setAttribute("aria-label", `Persentase ${labels[name]}`);
+        link.append(
+            element("strong", labels[name]),
+            element("strong", currency.format(total)),
+            element("span", `${Math.round(share)}% dari total`, "report-share"),
+            progress
+        );
+        activity.append(link);
+    });
+}
+
+function recordWeek(record) {
+    return Math.ceil(Number(record.date.slice(-2)) / 7);
+}
+
+function renderWeeklyReport(items, month, week, selectWeek) {
+    const bars = document.querySelector("#weekly-bars");
+    const chart = document.querySelector("#report-chart");
+    const axis = document.querySelector("#report-axis");
+    const caption = document.querySelector("#report-chart-caption");
+    const reset = document.querySelector("#report-week-all");
+    chart.hidden = !items.length;
+    reset.hidden = !week || !items.length;
+    reset.onclick = () => selectWeek("");
+    if (!items.length) {
+        bars.replaceChildren();
+        caption.textContent = "";
+        return;
+    }
+    const [year, monthNumber] = month.split("-").map(Number);
+    const lastDate = new Date(0);
+    lastDate.setUTCFullYear(year, monthNumber, 0);
+    const lastDay = lastDate.getUTCDate();
+    const totals = Array(Math.ceil(lastDay / 7)).fill(0);
+    items.forEach((record) => {
+        totals[recordWeek(record) - 1] += record.amount;
+    });
+    const target = Math.max(...totals) / 3;
+    const magnitude = 10 ** Math.floor(Math.log10(target));
+    const step = Math.max(1, [1, 2, 2.5, 5, 10].find((factor) => factor * magnitude >= target) * magnitude);
+    axis.replaceChildren(...[3, 2, 1, 0].map((index) => element("span", `Rp ${compactMoney.format(index * step)}`)));
+    bars.style.gridTemplateColumns = `repeat(${totals.length}, minmax(0, 1fr))`;
+    bars.toggleAttribute("data-week-selected", Boolean(week));
+    const rows = totals.map((total, index) => {
+        const key = String(index + 1);
+        const range = `${index * 7 + 1}–${Math.min(index * 7 + 7, lastDay)}`;
+        const row = element("li");
+        const button = element("button", undefined, "report-chart-column");
+        button.id = `report-week-${key}`;
+        button.type = "button";
+        button.setAttribute("aria-label", `Tanggal ${range} ${formatDate(month)}, ${currency.format(total)}`);
+        button.setAttribute("aria-pressed", String(key === week));
+        button.title = currency.format(total);
+        button.addEventListener("click", () => selectWeek(key === week ? "" : key));
+        const track = element("span", undefined, "report-chart-track");
+        const bar = element("span", undefined, "report-chart-bar");
+        bar.style.height = `${total / (step * 3) * 100}%`;
+        bar.toggleAttribute("data-empty", total === 0);
+        track.append(bar);
+        button.append(track, element("span", range, "report-chart-label"));
+        row.append(button);
+        return row;
+    });
+    bars.replaceChildren(...rows);
+    caption.textContent = week
+        ? `Minggu ${week} · ${currency.format(totals[Number(week) - 1] ?? 0)}`
+        : "Pilih batang untuk melihat rincian minggu.";
+}
+
+
+function initEntry(form) {
+    const formError = document.querySelector("#form-error");
+    const amountError = document.querySelector("#amount-error");
+    const calculation = document.querySelector("#calculation");
+    const counterDigits = document.querySelector("#counter-digits");
+    const counterAnnouncement = document.querySelector("#counter-announcement");
+    const quickCategories = document.querySelector("#quick-categories");
+    const dateShortcut = document.querySelector("#entry-date-shortcut");
+    const categoryTrigger = document.querySelector("#entry-category");
+    const categoryError = document.querySelector("#category-error");
+    const { amount, note } = form.elements;
+    const editing = recordId ? readRecords().find((record) => record.id === recordId) : undefined;
+    const editingId = editing?.id;
+    const from = params.get("return");
+    const backToHistory = from === "history" || from === "report";
+    const originMonth = params.get("month") ?? localDate().slice(0, 7);
+    const context = recordContext();
+    const reportView = from === "report" || params.get("view") === "report";
+    const destination = backToHistory
+        ? historyUrl(originMonth, context.type, context.category, reportView, context.week)
+        : "/home";
+    const counterCells = new Map();
+    let operands = [];
+    let pending = false;
+    const submit = form.querySelector('button[type="submit"]');
+
+    const back = document.querySelector("#entry-back");
+    back.href = editing
+        ? recordUrl("transactions/detail", editing, context)
+        : destination;
+    if (recordId && !editing) {
+        formError.textContent = "Transaksi tidak ditemukan di browser ini.";
+        formError.hidden = false;
+        form.querySelector('button[type="submit"]').disabled = true;
+        form.inert = false;
+        return;
+    }
+
+    if (editing) document.querySelector("#entry-title").textContent = "Edit transaksi";
+    const inOriginMonth = backToHistory && /^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(originMonth);
+    const date = attachCalendar(document.querySelector("#entry-date"), {
+        value: editing?.date ?? (inOriginMonth && !localDate().startsWith(originMonth) ? `${originMonth}-01` : localDate()),
+        onSelect: updateDateShortcut,
+    });
+    form.elements.type.value = editing?.type ?? (context.type === "all" ? "expense" : context.type);
+    const category = attachDropdown(categoryTrigger, {
+        label: "Kategori transaksi",
+        placeholder: "Pilih kategori",
+        options: categoryOptions(form.elements.type.value),
+        value: editing?.category ?? context.category,
+        required: true,
+        onSelect: () => {
+            showCategoryError(false);
+            renderQuickCategories();
+        },
+    });
+    const wallet = attachDropdown(document.querySelector("#entry-wallet"), { label: "Dompet / Sumber dana" });
+    refreshWallets(editing?.walletId ?? "");
+    renderQuickCategories();
+    amount.value = editing?.amount ?? "";
+    updateDateShortcut();
+    note.value = editing?.note ?? "";
+    counterDigits.replaceChildren();
+    updateCalculation();
+    const draftState = () => JSON.stringify([form.elements.type.value, amount.value, category.value, wallet.value, date.value, note.value, operands]);
+    const initialDraft = draftState();
+    const discardDialog = document.querySelector("#discard-entry-dialog");
+    back.addEventListener("click", (event) => {
+        if (draftState() === initialDraft) return;
+        event.preventDefault();
+        discardDialog.showModal();
+    });
+    document.querySelector("#keep-entry").addEventListener("click", () => discardDialog.close());
+    document.querySelector("#discard-entry").addEventListener("click", () => { location.href = back.href; });
+
+    function refreshWallets(selected = wallet.value) {
+        const options = availableWallets().map(({ id, name, sample }) => ({
+            value: id,
+            label: sample ? `${name} (contoh)` : name,
+            icon: "/assets/images/icons/cards-white.svg",
+        }));
+        if (selected && !options.some(({ value }) => value === selected)) {
+            options.push({ value: selected, label: "Dompet tidak tersedia" });
+        }
+        wallet.setOptions([{ value: "", label: "Dompet / Sumber dana" }, ...options], selected);
+    }
+
+    function renderQuickCategories() {
+        const options = recordCategories[form.elements.type.value];
+        const recent = readRecords().filter((record) => record.type === form.elements.type.value)
+            .sort((left, right) => right.createdAt - left.createdAt)
+            .map((record) => record.category);
+        const available = new Set(options.map(([name]) => name));
+        const names = [...new Set([category.value, ...recent, ...available])].filter((name) => available.has(name));
+        const buttons = names.slice(0, 4).map((name) => {
+            const button = element("button");
+            const icon = element("img");
+            icon.src = `/assets/images/icons/${options.find(([option]) => option === name)[1]}`;
+            icon.alt = "";
+            button.append(icon);
+            button.type = "button";
+            button.dataset.category = name;
+            button.setAttribute("aria-label", labels[name]);
+            button.title = labels[name];
+            button.setAttribute("aria-pressed", String(category.value === name));
+            return button;
+        });
+        quickCategories.replaceChildren(...buttons);
+    }
+
+    function shortcutDate(offset) {
+        const value = new Date();
+        value.setDate(value.getDate() + offset);
+        return localDate(value);
+    }
+
+    function updateDateShortcut() {
+        dateShortcut.dataset.offset = date.value === shortcutDate(0) ? "-1" : "0";
+        dateShortcut.textContent = dateShortcut.dataset.offset === "-1" ? "Kemarin?" : "Hari ini?";
+    }
+
+    function renderCounter(value) {
+        const formatted = Number.isSafeInteger(value) ? digitsFormat.format(value).replace("-", "−") : "—";
+        const accessibleText = formatted === "—" ? "Hasil tidak valid" : `Nominal Rp ${formatted}`;
+        if (counterAnnouncement.textContent !== accessibleText) counterAnnouncement.textContent = accessibleText;
+        counterDigits.classList.toggle("counter-wide", formatted.length > 11);
+
+        // Use positions from the right so the same reels keep rolling when a digit is added.
+        let place = 0;
+        const cells = [...formatted].reverse().map((character) => {
+            const numeric = /^[0-9]$/.test(character);
+            const key = numeric ? `digit-${place++}` : `separator-${place}-${character}`;
+            if (!counterCells.has(key)) {
+                const cell = element("span", numeric ? undefined : character, numeric ? "counter-digit" : "counter-separator");
+                if (numeric) {
+                    const reel = element("span", undefined, "counter-reel");
+                    for (let digit = 0; digit < 10; digit++) reel.append(element("span", String(digit)));
+                    cell.append(reel);
+                }
+                counterCells.set(key, cell);
+            }
+            const cell = counterCells.get(key);
+            if (numeric) cell.firstElementChild.style.setProperty("--digit", character);
+            return cell;
+        }).reverse();
+
+        const visible = new Set(cells);
+        [...counterDigits.children].forEach((cell) => {
+            if (!visible.has(cell)) cell.remove();
+        });
+        cells.forEach((cell, index) => {
+            if (counterDigits.children[index] !== cell) counterDigits.insertBefore(cell, counterDigits.children[index] ?? null);
+        });
+    }
+
+    function showAmountError(message) {
+        amountError.textContent = message;
+        amountError.hidden = !message;
+        if (message) amount.setAttribute("aria-invalid", "true");
+        else amount.removeAttribute("aria-invalid");
+    }
+
+    function showCategoryError(invalid) {
+        categoryError.textContent = invalid ? "Pilih kategori sebelum menyimpan transaksi." : "";
+        categoryError.hidden = !invalid;
+        if (invalid) categoryTrigger.setAttribute("aria-invalid", "true");
+        else categoryTrigger.removeAttribute("aria-invalid");
+    }
+
+    function previewAmount() {
+        if (!operands.length) return Number(amount.value);
+        let total = 0;
+        let term = operands[0].value;
+        for (const [index, { operator }] of operands.entries()) {
+            const next = operands[index + 1]?.value ?? (amount.value ? Number(amount.value) : undefined);
+            if (next === undefined) break;
+            if (operator === "×") term *= next;
+            else if (operator === "÷") term /= next;
+            else {
+                total += term;
+                term = operator === "−" ? -next : next;
+            }
+        }
+        return Math.round(total + term);
+    }
+
+    function updateCalculation() {
+        const expression = operands.flatMap(({ value, operator }) => [digitsFormat.format(value), operator]);
+        if (operands.length && amount.value) expression.push(digitsFormat.format(Number(amount.value)));
+        calculation.textContent = expression.join(" ");
+        renderCounter(previewAmount());
+    }
+
+    function calculateAmount() {
+        if (!operands.length) return true;
+        if (!amount.value || !amount.checkValidity()) {
+            showAmountError("Masukkan angka berikutnya untuk melanjutkan.");
+            amount.focus();
+            return false;
+        }
+        const result = previewAmount();
+        if (!Number.isSafeInteger(result) || result < 0) {
+            showAmountError("Hasil tidak valid. Periksa pembagian nol atau nominal negatif.");
+            return false;
+        }
+        operands = [];
+        amount.value = result;
+        updateCalculation();
+        return true;
+    }
+
+    function handleKey(key) {
+        showAmountError("");
+        if (key === "=") {
+            calculateAmount();
+        } else if (key === "clear") {
+            operands = [];
+            amount.value = "";
+        } else if (key === "backspace") {
+            amount.value = amount.value.slice(0, -1);
+        } else if (["×", "÷", "+", "−"].includes(key)) {
+            if (amount.value && amount.checkValidity()) {
+                operands.push({ value: Number(amount.value), operator: key });
+                amount.value = "";
+            } else if (!amount.value && operands.length) {
+                operands.at(-1).operator = key;
+            }
+        } else {
+            amount.value = (amount.value + key).slice(0, amount.maxLength);
+        }
+        updateCalculation();
+    }
+
+    async function saveEntry(event) {
+        event.preventDefault();
+        if (pending) return;
+        formError.hidden = true;
+        if (!calculateAmount()) {
+            amount.focus();
+            return;
+        }
+        const value = Number(amount.value);
+        if (!Number.isSafeInteger(value) || value <= 0) {
+            showAmountError("Masukkan nominal yang lebih besar dari nol.");
+            amount.focus();
+            return;
+        }
+        if (!category.value) {
+            showCategoryError(true);
+            categoryTrigger.focus();
+            return;
+        }
+
+        pending = true;
+        submit.disabled = true;
+        try {
+            const latest = readTransactions();
+            const original = latest.find((record) => record.id === editingId);
+            if (editingId && !original) {
+                formError.textContent = "Transaksi tidak ditemukan. Kembali ke riwayat transaksi.";
+                formError.hidden = false;
+                return;
+            }
+            const record = {
+                id: original?.id ?? crypto.randomUUID(),
+                type: form.elements.type.value,
+                category: category.value,
+                walletId: wallet.value || null,
+                date: date.value,
+                note: note.value.trim(),
+                amount: value,
+                createdAt: original?.createdAt ?? Date.now(),
+            };
+            if (user && record.walletId && !readWallets().some(({ id }) => id === record.walletId)) {
+                formError.textContent = "Dompet tidak tersedia. Pilih dompet lain atau lanjut tanpa dompet.";
+                formError.hidden = false;
+                return;
+            }
+            await saveTransaction(record, Boolean(original));
+            location.href = original
+                ? recordUrl("transactions/detail", record, context)
+                : destination;
+        } catch {
+            formError.textContent = "Transaksi belum tersimpan. Coba lagi.";
+            formError.hidden = false;
+        } finally {
+            pending = false;
+            submit.disabled = false;
+        }
+    }
+
+    form.querySelector(".entry-type").addEventListener("change", () => {
+        category.setOptions(categoryOptions(form.elements.type.value), "");
+        showCategoryError(false);
+        renderQuickCategories();
+    });
+    quickCategories.addEventListener("click", (event) => {
+        const selected = event.target.closest("[data-category]")?.dataset.category;
+        if (!selected) return;
+        category.value = selected;
+        showCategoryError(false);
+        quickCategories.querySelectorAll("button").forEach((button) => {
+            button.setAttribute("aria-pressed", String(button.dataset.category === selected));
+        });
+    });
+    dateShortcut.addEventListener("click", () => {
+        date.value = shortcutDate(Number(dateShortcut.dataset.offset));
+        updateDateShortcut();
+    });
+    form.querySelector(".keypad").addEventListener("click", (event) => {
+        const key = event.target.closest("[data-key]")?.dataset.key;
+        if (key) handleKey(key);
+    });
+    amount.addEventListener("input", () => {
+        showAmountError("");
+        updateCalculation();
+    });
+    amount.addEventListener("keydown", (event) => {
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        const key = { "*": "×", "/": "÷", "-": "−", "+": "+", "=": "=" }[event.key];
+        if (!key) return;
+        event.preventDefault();
+        handleKey(key);
+    });
+    form.addEventListener("submit", saveEntry);
+    submit.disabled = false;
+    form.inert = false;
+    window.addEventListener("storage", (event) => {
+        if (event.key === walletStorageKey || event.key === null) refreshWallets();
+    });
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted) refreshWallets();
+    });
+}
+
+function renderDetail(details) {
+    const record = readRecords().find((entry) => entry.id === recordId);
+    const edit = document.querySelector("#edit-record");
+    const remove = document.querySelector("#delete-record");
+    document.querySelector("#Photo").hidden = true;
+    if (!record) {
+        details.replaceChildren(element("p", "Transaksi tidak ditemukan di browser ini.", "text-white/50"));
+        edit.hidden = true;
+        remove.hidden = true;
+        return;
+    }
+    const fields = {
+        name: record.note || labels[record.category],
+        amount: currency.format(record.amount),
+        type: typeLabels[record.type],
+        category: labels[record.category],
+        wallet: transactionWalletName(record, walletNameIndex()) || "Tanpa dompet",
+        date: formatDate(record.date),
+    };
+    details.querySelectorAll(".list, hr").forEach((row) => {
+        const value = fields[row.dataset.field];
+        row.hidden = !value;
+        if (value) row.querySelector("p").textContent = value;
+    });
+    const context = recordContext();
+    const month = context.month || record.date.slice(0, 7);
+    edit.href = recordUrl("transactions/edit", record, context);
+    edit.hidden = false;
+    const back = context.from === "home" ? "/home" : historyUrl(month, context.type, context.category, false, context.week);
+    document.querySelector("#detail-back").href = back;
+    document.querySelector('.money-nav [data-destination="report"]').href = historyUrl(month, context.type, "", true);
+    document.querySelector('.money-nav [data-destination="add"]').href = `/transactions/new?${new URLSearchParams({ return: "history", month })}`;
+    remove.hidden = false;
+    const dialog = document.querySelector("#delete-record-dialog");
+    const cancel = document.querySelector("#cancel-delete-record");
+    const confirm = document.querySelector("#confirm-delete-record");
+    const error = document.querySelector("#delete-record-error");
+    document.querySelector("#delete-record-copy").textContent =
+        `“${fields.name}” sebesar ${fields.amount} akan dihapus dari Riwayat dan Laporan.`;
+    remove.onclick = () => {
+        error.hidden = true;
+        dialog.showModal();
+    };
+    cancel.onclick = () => dialog.close();
+    dialog.oncancel = (event) => { if (confirm.disabled) event.preventDefault(); };
+    confirm.onclick = async () => {
+        confirm.disabled = true;
+        cancel.disabled = true;
+        try {
+            await deleteTransaction(record.id);
+            location.replace(back);
+        } catch {
+            error.textContent = "Transaksi belum dihapus. Coba lagi.";
+            error.hidden = false;
+            confirm.disabled = false;
+            cancel.disabled = false;
+        }
+    };
+}
+
+const form = document.querySelector("#entry-form");
+const recent = document.querySelector("#ListLatestRecords");
+const details = document.querySelector("#ListDetails");
+if (form) {
+    const current = new URL(location.href);
+    const route = recordId ? "/transactions/edit" : "/transactions/new";
+    if (current.pathname !== route) {
+        current.pathname = route;
+        history.replaceState(null, "", current);
+    }
+    document.title = `Saldoskop - ${recordId ? "Edit transaksi" : "Tambah transaksi"}`;
+    initEntry(form);
+}
+if (recent) {
+    renderHome(recent);
+    window.addEventListener("storage", () => renderHome(recent));
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted) renderHome(recent);
+    });
+}
+if (document.querySelector("#history")) initHistory();
+if (details && recordId) renderDetail(details);

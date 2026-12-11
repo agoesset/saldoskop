@@ -1,180 +1,39 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Uang Money Tracker - Wallets</title>
-        <meta name="description" content="Manage Your Wallets" />
-        <link href="./output.css" rel="stylesheet" />
+        <title>Saldoskop - Dompet</title>
+        <meta name="description" content="Kelola dompet dan saldo di Saldoskop" />
+        <link href="./input.css" rel="stylesheet" />
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
         <!-- Favicon -->
-        <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logos/company-non-teks.png" />
-        <link rel="apple-touch-icon" href="assets/images/logos/company-non-teks.png" />
+        <link rel="icon" type="image/svg+xml" sizes="any" href="assets/images/logos/saldoskop.svg" />
+        <link rel="apple-touch-icon" href="assets/images/logos/saldoskop-touch.png" />
 
         <!-- Open Graph Meta Tags -->
-        <meta property="og:title" content="Wallets" />
-        <meta property="og:description" content="Manage Your Wallets" />
-        <meta property="og:png" content="https://uang-money-tracker.vercel.app/assets/images/logos/company-non-teks.png" />
-        <meta property="og:url" content="https://uang-money-tracker.vercel.app" />
+        <meta property="og:title" content="Dompet" />
+        <meta property="og:description" content="Kelola dompet dan saldo di Saldoskop" />
         <meta property="og:type" content="website" />
     </head>
     <body>
-        <div class="relative mx-auto flex min-h-screen max-w-[640px] flex-col overflow-hidden bg-uang-black py-[30px] text-white pb-[134px]">
-            <span class="size-[222px] rounded-full absolute bg-[#292929] top-[-45px] left-[-49px] blur-[55px]"></span>
-            <span class="size-[222px] rounded-full absolute bg-[#292929] top-[436px] right-[-65px] blur-[55px]"></span>
-            <section id="NavTop" class="flex justify-between items-center relative px-5">
-                <img src="assets/images/logos/company-non-teks.svg" alt="icon" class="size-[50px] shrink-0" />
-                <div class="flex items-center gap-3">
-                    <a href="" class="shrink-0">
-                        <div class="flex p-[13px] rounded-full bg-white/10 hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
-                            <img src="assets/images/icons/notification-white.svg" alt="icon" class="size-6 shrink-0" />
-                        </div>
-                    </a>
-                    <a href="profile-settings-free.html" class="shrink-0">
-                        <div class="flex justify-center items-center size-[50px] rounded-full overflow-hidden hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
-                            <img src="assets/images/photos/photo-1.png" alt="image" class="size-full object-cover" />
-                        </div>
-                    </a>
-                </div>
-            </section>
-            <header class="flex items-center justify-between relative px-5 mt-[30px]">
-                <h1 class="flex flex-col gap-[2px]">
-                    <span class="text-sm leading-[21px] text-white/50">Manage Your</span>
-                    <span class="font-bold text-[32px] leading-[48px]">Wallets</span>
-                </h1>
-                <a href="wallets-add.html">
-                    <div class="px-3 py-2 rounded-full bg-white/10 hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
-                        <p class="font-semibold text-sm leading-[21px]">Add New</p>
-                    </div>
-                </a>
+        <div class="money-shell">
+            <header class="money-subpage-header">
+                <a href="/home" class="money-icon-button" aria-label="Kembali ke Beranda"><img src="assets/images/icons/arrow-left-white.svg" alt="" /></a>
+                <h1>Dompet</h1>
+                <a href="/wallets/new" class="money-icon-button money-icon-accent" aria-label="Tambah dompet">+</a>
             </header>
-            <span id="AlertError" class="bg-uang-red rounded-full px-3 py-2 mx-5 relative mt-5"><p class="font-semibold text-sm leading-[21px]">Free User hanya dapat memiliki 2 wallet</p></span>
-            <section id="ListWallets" class="flex flex-col gap-[14px] mx-5 relative mt-5">
-                <div class="wallet p-5 rounded-3xl bg-white/10 flex items-center justify-between">
-                    <div class="flex flex-col gap-[10px]">
-                        <div>
-                            <h2 class="text-sm leading-[21px] text-white/50 break-words">AMEX Platinum</h2>
-                            <strong class="preview-balance font-bold text-[32px] leading-[48px] break-words">8390</strong>
-                        </div>
-                        <div>
-                            <h2 class="text-sm leading-[21px] text-white/50">Name</h2>
-                            <p class="font-semibold break-words">Shayna Wijaya</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-3 shrink-0">
-                        <a href="wallets-edit.html" class="shrink-0">
-                            <div class="p-3 rounded-full bg-white/10 hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
-                                <img src="assets/images/icons/edit-white.svg" alt="icon" class="size-6 shrink-0" />
-                            </div>
-                        </a>
-                        <a href="" class="shrink-0">
-                            <div class="p-3 rounded-full bg-white/10 hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
-                                <img src="assets/images/icons/trash-white.svg" alt="icon" class="size-6 shrink-0" />
-                            </div>
-                        </a>
-                    </div>
+            <main class="wallet-content">
+                <div class="money-section-heading">
+                    <h2>Daftar dompet</h2>
                 </div>
-                <div class="wallet p-5 rounded-3xl bg-white/10 flex items-center justify-between">
-                    <div class="flex flex-col gap-[10px]">
-                        <div>
-                            <h2 class="text-sm leading-[21px] text-white/50 break-words">AMEX Platinum</h2>
-                            <strong class="preview-balance font-bold text-[32px] leading-[48px] break-words">8390</strong>
-                        </div>
-                        <div>
-                            <h2 class="text-sm leading-[21px] text-white/50">Name</h2>
-                            <p class="font-semibold break-words">Shayna Wijaya</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-3 shrink-0">
-                        <a href="wallets-edit.html" class="shrink-0">
-                            <div class="p-3 rounded-full bg-white/10 hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
-                                <img src="assets/images/icons/edit-white.svg" alt="icon" class="size-6 shrink-0" />
-                            </div>
-                        </a>
-                        <a href="" class="shrink-0">
-                            <div class="p-3 rounded-full bg-white/10 hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
-                                <img src="assets/images/icons/trash-white.svg" alt="icon" class="size-6 shrink-0" />
-                            </div>
-                        </a>
-                    </div>
-                </div>
-                <div class="wallet p-5 rounded-3xl bg-white/10 flex items-center justify-between">
-                    <div class="flex flex-col gap-[10px]">
-                        <div>
-                            <h2 class="text-sm leading-[21px] text-white/50 break-words">AMEX Platinum</h2>
-                            <strong class="preview-balance font-bold text-[32px] leading-[48px] break-words">8390</strong>
-                        </div>
-                        <div>
-                            <h2 class="text-sm leading-[21px] text-white/50">Name</h2>
-                            <p class="font-semibold break-words">Shayna Wijaya</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-3 shrink-0">
-                        <a href="wallets-edit.html" class="shrink-0">
-                            <div class="p-3 rounded-full bg-white/10 hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
-                                <img src="assets/images/icons/edit-white.svg" alt="icon" class="size-6 shrink-0" />
-                            </div>
-                        </a>
-                        <a href="" class="shrink-0">
-                            <div class="p-3 rounded-full bg-white/10 hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
-                                <img src="assets/images/icons/trash-white.svg" alt="icon" class="size-6 shrink-0" />
-                            </div>
-                        </a>
-                    </div>
-                </div>
-            </section>
-            <nav class="fixed bottom-0 left-0 right-0 z-30 mx-auto w-full">
-                <div class="mx-auto max-w-[640px] flex relative">
-                    <div class="relative w-full flex h-[95px] bg-white/10 mask-hole backdrop-blur-[10px] rounded-t-[50px]"></div>
-                    <ul class="absolute bottom-0 left-0 right-0 w-full h-full px-5 flex justify-evenly">
-                        <li class="group">
-                            <a href="home.html">
-                                <div class="flex flex-col gap-1 items-center py-[23px] w-[58px]">
-                                    <img src="assets/images/icons/home-trend-up-white.svg" alt="icon" class="size-6 shrink-0 group-[&.active]:hidden block" />
-                                    <img src="assets/images/icons/home-trend-up-yellow.svg" alt="icon" class="size-6 shrink-0 hidden group-[&.active]:block" />
-                                    <p class="text-sm leading-[21px] text-center group-[&.active]:font-semibold group-[&.active]:text-uang-yellow">Home</p>
-                                </div>
-                            </a>
-                        </li>
-                        <li class="group">
-                            <a href="pro-benefit-locked.html">
-                                <div class="flex flex-col gap-1 items-center py-[23px] w-[58px]">
-                                    <img src="assets/images/icons/crown-white.svg" alt="icon" class="size-6 shrink-0 group-[&.active]:hidden block" />
-                                    <img src="assets/images/icons/crown-yellow.svg" alt="icon" class="size-6 shrink-0 hidden group-[&.active]:block" />
-                                    <p class="text-sm leading-[21px] text-center group-[&.active]:font-semibold group-[&.active]:text-uang-yellow">Courses</p>
-                                </div>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="choose-category.html">
-                                <div class="flex flex-col gap-1 items-center mt-[-9px]">
-                                    <img src="assets/images/icons/note-favorite-black-bg-yellow.svg" alt="icon" class="size-[60px] shrink-0" />
-                                </div>
-                            </a>
-                        </li>
-                        <li class="group">
-                            <a href="contacts.html">
-                                <div class="flex flex-col gap-1 items-center py-[23px] w-[58px]">
-                                    <img src="assets/images/icons/user-square-white.svg" alt="icon" class="size-6 shrink-0 group-[&.active]:hidden block" />
-                                    <img src="assets/images/icons/user-square-yellow.svg" alt="icon" class="size-6 shrink-0 hidden group-[&.active]:block" />
-                                    <p class="text-sm leading-[21px] text-center group-[&.active]:font-semibold group-[&.active]:text-uang-yellow">Contact</p>
-                                </div>
-                            </a>
-                        </li>
-                        <li class="group active">
-                            <a href="wallets.html">
-                                <div class="flex flex-col gap-1 items-center py-[23px] w-[58px]">
-                                    <img src="assets/images/icons/cards-white-horizontal.svg" alt="icon" class="size-6 shrink-0 group-[&.active]:hidden block" />
-                                    <img src="assets/images/icons/cards-yellow.svg" alt="icon" class="size-6 shrink-0 hidden group-[&.active]:block" />
-                                    <p class="text-sm leading-[21px] text-center group-[&.active]:font-semibold group-[&.active]:text-uang-yellow">Wallets</p>
-                                </div>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </nav>
+                <p id="wallet-list-status" class="wallet-status" role="status" hidden></p>
+                <div id="ListWallets" class="wallet-list"></div>
+            </main>
+            <nav class="money-nav" aria-label="Navigasi utama" data-section="wallets" hidden></nav>
         </div>
-        <script src="js/if-balance-empty.js"></script>
+        <script type="module" src="js/wallets.js"></script>
+        <script type="module" src="js/navigation.js"></script>
     </body>
 </html>

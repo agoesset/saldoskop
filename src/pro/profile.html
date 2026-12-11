@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Saldoskop - Profil</title>
+        <meta name="description" content="Profil dan paket Pro Saldoskop." />
+        <link href="/input.css" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+        <!-- Favicon -->
+        <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/logos/saldoskop.svg" />
+        <link rel="apple-touch-icon" href="/assets/images/logos/saldoskop-touch.png" />
+
+        <!-- Open Graph Meta Tags -->
+        <meta property="og:title" content="Profil" />
+        <meta property="og:description" content="Profil dan paket Pro Saldoskop." />
+        <meta property="og:type" content="website" />
+    </head>
+    <body>
+        <div class="money-shell">
+            <header class="money-subpage-header">
+                <a href="/home" class="money-icon-button" aria-label="Kembali ke Beranda"><img src="/assets/images/icons/arrow-left-white.svg" alt="" /></a>
+                <h1>Profil</h1>
+            </header>
+            <main class="profile-content">
+                <section class="profile-identity" aria-labelledby="profile-name">
+                    <div class="profile-initials" id="profile-avatar" aria-hidden="true">U</div>
+                    <div>
+                        <h2 id="profile-name">Tamu</h2>
+                        <div class="profile-identity-meta">
+                            <p id="profile-account-label">Mode tamu</p>
+                            <span class="profile-badge">Pro</span>
+                        </div>
+                    </div>
+                </section>
+                <section class="profile-plan" aria-labelledby="plan-title">
+                    <div class="profile-plan-heading">
+                        <span class="profile-icon"><img src="/assets/images/icons/crown-yellow.svg" alt="" /></span>
+                        <div>
+                            <h2 id="plan-title">Saldoskop Pro</h2>
+                            <p>Contoh langganan hingga 28 Januari 2030</p>
+                        </div>
+                    </div>
+                    <a href="/pro/demo" class="profile-primary">Lihat langganan</a>
+                </section>
+                <section class="profile-settings" aria-labelledby="profile-settings-title">
+                    <h2 id="profile-settings-title">Pengaturan</h2>
+                    <div class="profile-list">
+                        <div class="profile-row">
+                            <span class="profile-icon"><img src="/assets/images/icons/user-edit-white.svg" alt="" /></span>
+                            <span class="profile-row-title">Edit profil</span>
+                            <span class="profile-row-status">Belum tersedia</span>
+                        </div>
+                        <a href="/pro/benefits" class="profile-row">
+                            <span class="profile-icon"><img src="/assets/images/icons/crown-white.svg" alt="" /></span>
+                            <span class="profile-row-title">Konten Pro</span>
+                            <span class="profile-chevron" aria-hidden="true">›</span>
+                        </a>
+                        <a href="/sign-in" class="profile-row" id="profile-sign-in">
+                            <span class="profile-icon"><img src="/assets/images/icons/shield-security-white.svg" alt="" /></span>
+                            <span class="profile-row-title">Ke halaman masuk</span>
+                            <span class="profile-chevron" aria-hidden="true">›</span>
+                        </a>
+                        <button type="button" class="profile-row profile-sign-out" id="profile-sign-out" hidden>
+                            <span class="profile-icon"><img src="/assets/images/icons/shield-security-white.svg" alt="" /></span>
+                            <span class="profile-row-title">Keluar dari akun</span>
+                            <span class="profile-chevron" aria-hidden="true">›</span>
+                        </button>
+                    </div>
+                    <p class="auth-status" id="profile-auth-status" role="status" hidden></p>
+                </section>
+            </main>
+            <nav class="money-nav" aria-label="Navigasi utama" data-section="home" hidden></nav>
+        </div>
+        <script type="module" src="/js/navigation.js"></script>
+        <script type="module" src="/js/profile-auth.js"></script>
+    </body>
+</html>

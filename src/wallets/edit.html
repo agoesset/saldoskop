@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Saldoskop - Edit dompet</title>
+        <meta name="description" content="Perbarui nama dan saldo dompet di Saldoskop" />
+        <link href="/input.css" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+        <!-- Favicon -->
+        <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/logos/saldoskop.svg" />
+        <link rel="apple-touch-icon" href="/assets/images/logos/saldoskop-touch.png" />
+
+        <!-- Open Graph Meta Tags -->
+        <meta property="og:title" content="Edit dompet" />
+        <meta property="og:description" content="Perbarui nama dan saldo dompet di Saldoskop" />
+        <meta property="og:type" content="website" />
+    </head>
+    <body>
+        <div class="money-shell">
+            <header class="money-subpage-header">
+                <a href="/wallets" class="money-icon-button" aria-label="Kembali ke Dompet"><img src="/assets/images/icons/arrow-left-white.svg" alt="" /></a>
+                <h1>Edit dompet</h1>
+            </header>
+            <main class="wallet-content">
+                <p id="wallet-page-error" class="wallet-error" role="alert" hidden></p>
+                <form id="wallet-form" class="wallet-form" method="post" action="/wallets" data-mode="edit" inert>
+                    <section class="wallet-preview" aria-labelledby="wallet-preview-title">
+                        <h2 id="wallet-preview-title">Pratinjau kartu</h2>
+                        <div id="wallet-preview"></div>
+                    </section>
+                    <div class="wallet-fields">
+                        <label for="WalletNameInput">Nama dompet</label>
+                        <input id="WalletNameInput" name="walletName" class="record-control" type="text" placeholder="Contoh: Tunai atau BCA" maxlength="40" aria-describedby="wallet-error" required />
+                        <label for="BalanceInput">Saldo</label>
+                        <div class="wallet-amount"><span aria-hidden="true">Rp</span><input id="BalanceInput" name="balance" type="text" inputmode="numeric" pattern="-?[0-9]+" placeholder="0" maxlength="17" aria-describedby="wallet-error" required /></div>
+                        <label for="AccountNameInput">Nama pemilik <span>opsional</span></label>
+                        <input id="AccountNameInput" name="accountName" class="record-control" type="text" placeholder="Nama pemilik dompet" maxlength="60" />
+                    </div>
+                    <p id="wallet-error" class="wallet-error" role="alert" hidden></p>
+                    <button type="submit" class="money-primary" disabled>Simpan dompet</button>
+                    <button type="button" id="delete-wallet" class="money-danger-secondary" hidden>Hapus dompet</button>
+                </form>
+            </main>
+            <dialog id="delete-wallet-dialog" class="money-dialog" aria-labelledby="delete-wallet-title" aria-describedby="delete-wallet-copy">
+                <h2 id="delete-wallet-title">Hapus dompet ini?</h2>
+                <p id="delete-wallet-copy">Transaksi yang terkait tetap ada di Riwayat.</p>
+                <p id="delete-wallet-error" class="wallet-error" role="alert" hidden></p>
+                <div class="money-dialog-actions">
+                    <button type="button" id="cancel-delete-wallet" class="record-control" autofocus>Batal</button>
+                    <button type="button" id="confirm-delete-wallet" class="money-danger">Hapus dompet</button>
+                </div>
+            </dialog>
+        </div>
+        <script type="module" src="/js/wallets.js"></script>
+    </body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Saldoskop - Tambah transaksi</title>
+        <meta name="description" content="Catat pemasukan atau pengeluaran" />
+        <link href="/input.css" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+        <!-- Favicon -->
+        <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/images/logos/saldoskop.svg" />
+        <link rel="apple-touch-icon" href="/assets/images/logos/saldoskop-touch.png" />
+
+        <!-- Open Graph Meta Tags -->
+        <meta property="og:title" content="Tambah transaksi" />
+        <meta property="og:description" content="Catat pemasukan atau pengeluaran" />
+        <meta property="og:type" content="website" />
+    </head>
+    <body>
+        <div class="money-shell money-entry">
+            <header class="money-subpage-header">
+                <a id="entry-back" href="/home" class="money-icon-button" aria-label="Kembali"><img src="/assets/images/icons/arrow-left-white.svg" alt="" /></a>
+                <h1 id="entry-title">Tambah transaksi</h1>
+            </header>
+            <form id="entry-form" class="transaction-form" method="post" inert>
+                <fieldset class="entry-type">
+                    <legend class="sr-only">Jenis transaksi</legend>
+                    <label><input class="sr-only" type="radio" name="type" value="expense" checked> Pengeluaran</label>
+                    <label><input class="sr-only" type="radio" name="type" value="income"> Pemasukan</label>
+                </fieldset>
+                <section class="money-amount-panel" aria-label="Nominal">
+                    <output id="calculation" for="amount" aria-hidden="true"></output>
+                    <label class="amount-field">
+                        <span class="sr-only">Nominal</span>
+                        <span class="amount-counter" aria-hidden="true">
+                            <span class="amount-currency">Rp</span>
+                            <span id="counter-digits">0</span>
+                        </span>
+                        <input id="amount" name="amount" type="text" inputmode="numeric" maxlength="16" pattern="[0-9]+" aria-describedby="amount-error" required />
+                    </label>
+                    <span id="counter-announcement" class="sr-only" aria-live="polite"></span>
+                    <p id="amount-error" role="alert" hidden></p>
+                </section>
+                <div class="entry-fields">
+                    <div class="category-field">
+                        <button type="button" id="entry-category" aria-describedby="category-error">Pilih kategori</button>
+                        <div id="quick-categories" class="quick-categories" role="group" aria-label="Kategori cepat"></div>
+                    </div>
+                    <p id="category-error" role="alert" hidden></p>
+                    <button type="button" id="entry-wallet" class="record-control">Tanpa dompet</button>
+                    <div class="entry-date-controls">
+                        <button type="button" class="calendar-trigger" id="entry-date">
+                            <img src="/assets/images/icons/calendar-white.svg" alt="" />
+                            <span data-calendar-value>Pilih tanggal</span>
+                        </button>
+                        <button type="button" class="entry-shortcut" id="entry-date-shortcut">Kemarin?</button>
+                    </div>
+                    <label class="entry-note">
+                        <span class="sr-only">Catatan (opsional)</span>
+                        <img src="/assets/images/icons/edit-white.svg" alt="" />
+                        <input name="note" type="text" maxlength="120" placeholder="Catatan…" />
+                    </label>
+                    <p id="form-error" role="alert" hidden></p>
+                </div>
+                <div class="keypad" role="group" aria-label="Kalkulator nominal">
+                    <button type="button" data-key="clear" aria-label="Hapus semua">AC</button>
+                    <button type="button" data-key="×" aria-label="Kali">×</button>
+                    <button type="button" data-key="÷" aria-label="Bagi">÷</button>
+                    <button type="button" data-key="backspace" aria-label="Hapus digit">⌫</button>
+                    <button type="button" data-key="7">7</button>
+                    <button type="button" data-key="8">8</button>
+                    <button type="button" data-key="9">9</button>
+                    <button type="button" data-key="−" aria-label="Kurang">−</button>
+                    <button type="button" data-key="4">4</button>
+                    <button type="button" data-key="5">5</button>
+                    <button type="button" data-key="6">6</button>
+                    <button type="button" data-key="+" aria-label="Tambah">+</button>
+                    <button type="button" data-key="1">1</button>
+                    <button type="button" data-key="2">2</button>
+                    <button type="button" data-key="3">3</button>
+                    <button type="button" data-key="0">0</button>
+                    <button type="button" data-key="000">000</button>
+                    <button type="submit" class="keypad-save" aria-label="Simpan transaksi" disabled><span class="keypad-check" aria-hidden="true"></span></button>
+                </div>
+            </form>
+            <dialog id="discard-entry-dialog" class="money-dialog" aria-labelledby="discard-entry-title" aria-describedby="discard-entry-copy">
+                <h2 id="discard-entry-title">Buang perubahan?</h2>
+                <p id="discard-entry-copy">Isian yang belum disimpan akan hilang.</p>
+                <div class="money-dialog-actions">
+                    <button type="button" id="keep-entry" class="record-control" autofocus>Lanjut edit</button>
+                    <button type="button" id="discard-entry" class="money-danger">Buang draf</button>
+                </div>
+            </dialog>
+        </div>
+        <script type="module" src="/js/ledger.js"></script>
+    </body>
+</html>

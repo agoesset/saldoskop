@@ -1,3 +1,10 @@
 node_modules/
 .prettierrc
-# output.css
+.env
+.env.*
+!.env.example
+src/generated/
+.wrangler/
+dist/
+supabase/.temp/
+supabase/.branches/

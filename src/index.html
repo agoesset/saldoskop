@@ -1,49 +1,220 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="id">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Uang Money Tracker - Onboarding</title>
-        <meta name="description" content="Track Your Money Wisely, Better" />
-        <link href="./output.css" rel="stylesheet" />
-        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
-
-        <!-- Favicon -->
-        <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logos/company-non-teks.png" />
-        <link rel="apple-touch-icon" href="assets/images/logos/company-non-teks.png" />
-
-        <!-- Open Graph Meta Tags -->
-        <meta property="og:title" content="Onboarding" />
-        <meta property="og:description" content="Track Your Money Wisely, Better" />
-        <meta property="og:png" content="https://uang-money-tracker.vercel.app/assets/images/logos/company-non-teks.png" />
-        <meta property="og:url" content="https://uang-money-tracker.vercel.app" />
+        <meta name="theme-color" content="#181818" />
+        <title>Saldoskop — Catat dan pantau keuanganmu</title>
+        <meta name="description" content="Catat pemasukan dan pengeluaran, pantau saldo dompet, dan pahami pola belanja dengan Saldoskop." />
+        <link rel="canonical" href="https://saldoskop.aguss.id/" />
+        <link rel="stylesheet" href="./input.css" />
+        <link rel="stylesheet" href="./landing.css" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" />
+        <link rel="icon" type="image/svg+xml" sizes="any" href="assets/images/logos/saldoskop.svg" />
+        <link rel="apple-touch-icon" href="assets/images/logos/saldoskop-touch.png" />
+        <meta property="og:title" content="Saldoskop — Catat dan pantau keuanganmu" />
+        <meta property="og:description" content="Catat transaksi, pantau dompet, dan lihat grafik pengeluaranmu." />
+        <meta property="og:url" content="https://saldoskop.aguss.id/" />
         <meta property="og:type" content="website" />
     </head>
-    <body>
-        <div class="relative mx-auto flex min-h-screen max-w-[640px] flex-col overflow-hidden bg-uang-black pt-[30px] pb-[50px] text-white">
-            <section id="CompanyLogo" class="flex justify-center">
-                <img src="assets/images/logos/company.svg" alt="icon" class="w-[145px] shrink-0" />
-            </section>
-            <section id="HeroImage" class="relative flex justify-between items-center h-[340px] bg-white mt-[30px] overflow-hidden">
-                <span id="LinearGradient" class="bg-[linear-gradient(180deg,_#181818_11.1%,_rgba(24,24,24,0)_100%)] absolute left-0 w-full top-0 h-[100px]"></span>
-                <span id="LinearGradient" class="bg-[linear-gradient(360deg,_#181818_11.1%,_rgba(24,24,24,0)_100%)] absolute left-0 w-full bottom-0 h-[100px]"></span>
-                <img src="assets/images/backgrounds/onboarding.webp" alt="image" class="size-full object-cover object-top" />
-            </section>
-            <div class="flex flex-col flex-1 justify-between">
-                <header class="flex flex-col gap-4 w-[300px] mx-auto mt-[17px]">
-                    <div class="rounded-full bg-uang-blue px-3 py-1 font-bold text-sm leading-[21px] w-fit">RICH JOURNEY</div>
-                    <h1 class="font-bold text-[32px] leading-[36px]">Track Your Money Wisely, Better</h1>
-                    <p class="text-white/50">We help you to track all your money and get richer faster than anyone</p>
-                </header>
-                <section id="Buttons" class="flex flex-col gap-3 w-[300px] mx-auto mt-[17px]">
-                    <a href="sign-up.html">
-                        <div class="bg-uang-blue rounded-full py-4 text-white flex justify-center font-semibold leading-[24px]">Get Started</div>
+    <body class="landing-page">
+        <header class="landing-header">
+            <div class="landing-container landing-header-inner">
+                <a class="money-brand landing-brand" href="/" aria-label="Saldoskop, halaman utama">
+                    <img src="assets/images/logos/saldoskop.svg" alt="" width="32" height="32" />
+                    <span>Saldoskop</span>
+                </a>
+                <nav class="landing-nav" aria-label="Navigasi halaman utama">
+                    <a href="#fitur">Fitur</a>
+                    <a class="landing-nav-guide" href="#cara-mulai">Cara mulai</a>
+                    <a class="landing-nav-github" href="https://github.com/agoesset/saldoskop" aria-label="Repositori Saldoskop di GitHub" title="GitHub">
+                        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                            <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/>
+                        </svg>
                     </a>
-                    <a href="sign-in.html">
-                        <div class="bg-white/10 rounded-full py-4 text-white flex justify-center font-semibold leading-[24px] hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">Sign In My Account</div>
-                    </a>
-                </section>
+                    <a class="landing-nav-sign-in" href="/sign-in">Masuk</a>
+                </nav>
             </div>
-        </div>
+        </header>
+
+        <main class="landing-container">
+            <section class="landing-hero" aria-labelledby="landing-title">
+                <div class="landing-copy">
+                    <h1 id="landing-title">Tahu ke mana <span>uangmu pergi.</span></h1>
+                    <p>Saldo berkurang, tapi kamu cuma ingat belanja yang besar? Satukan catatan pemasukan dan pengeluaran di Saldoskop, dari makan siang sampai tagihan bulanan.</p>
+                    <div class="landing-actions">
+                        <a class="landing-primary" href="/transactions/new">Mulai mencatat <span class="landing-primary-arrow" aria-hidden="true"></span></a>
+                        <a class="landing-secondary" href="/sign-in">Masuk dengan Google</a>
+                    </div>
+                    <p class="landing-start-note">Kamu bisa mulai dalam mode tamu.</p>
+                </div>
+
+                <figure class="landing-preview">
+                    <figcaption class="landing-preview-caption">Contoh laporan</figcaption>
+                    <p class="landing-preview-label">Pengeluaran bulan ini</p>
+                    <p class="landing-preview-total">Rp 685.000</p>
+                    <ol class="landing-chart" aria-label="Contoh pengeluaran per minggu">
+                        <li style="--bar-height: 49%" aria-label="Tanggal 1 sampai 7, Rp 105.000"><span class="landing-chart-track" aria-hidden="true"></span><small aria-hidden="true">1–7</small></li>
+                        <li style="--bar-height: 67%" aria-label="Tanggal 8 sampai 14, Rp 145.000"><span class="landing-chart-track" aria-hidden="true"></span><small aria-hidden="true">8–14</small></li>
+                        <li style="--bar-height: 81%" aria-label="Tanggal 15 sampai 21, Rp 175.000"><span class="landing-chart-track" aria-hidden="true"></span><small aria-hidden="true">15–21</small></li>
+                        <li style="--bar-height: 100%" aria-label="Tanggal 22 sampai 28, Rp 215.000"><span class="landing-chart-track" aria-hidden="true"></span><small aria-hidden="true">22–28</small></li>
+                        <li style="--bar-height: 21%" aria-label="Tanggal 29 sampai 31, Rp 45.000"><span class="landing-chart-track" aria-hidden="true"></span><small aria-hidden="true">29–31</small></li>
+                    </ol>
+                    <img class="landing-mascot" src="assets/images/illustrations/saldoskop-teleskop.webp" alt="" width="320" height="320" />
+                </figure>
+            </section>
+
+            <section class="landing-section landing-split" aria-labelledby="landing-habit">
+                <div class="landing-section-copy">
+                    <h2 id="landing-habit">Satu hari, beberapa tempat uang keluar.</h2>
+                    <p>Sarapan dibayar tunai, makan siang dari e-wallet, dan langganan ditagih ke kartu. Ketiganya bisa tercatat di tempat berbeda, padahal semuanya bagian dari belanja hari ini.</p>
+                    <p>Catat pemasukan dan pengeluaran secara teratur. Saat meninjau catatan, kamu bisa melihat belanja mana yang berulang dan kategori mana yang mengambil porsi terbesar.</p>
+                    <p class="landing-sources"><a href="https://sikapiuangmu.ojk.go.id/FrontEnd/LiterasiPerguruanTinggi/assets/pdf/Buku%209%20-%20Perencanaan%20Keuangan.pdf#page=32">Panduan pencatatan OJK</a><a href="https://www.consumerfinance.gov/archive/blog/track-your-spending-with-this-easy-tool/">Panduan meninjau belanja CFPB</a></p>
+                </div>
+                <figure class="landing-receipt">
+                    <figcaption>Contoh catatan sehari</figcaption>
+                    <ul>
+                        <li>
+                            <img src="assets/images/icons/coffee-white.svg" alt="" width="34" height="34" loading="lazy" />
+                            <div><strong>Sarapan</strong><small>Makan &amp; minum · Tunai</small></div>
+                            <span class="landing-receipt-amount">Rp 18.000</span>
+                        </li>
+                        <li>
+                            <img src="assets/images/icons/coffee-white.svg" alt="" width="34" height="34" loading="lazy" />
+                            <div><strong>Makan siang</strong><small>Makan &amp; minum · E-wallet</small></div>
+                            <span class="landing-receipt-amount">Rp 35.000</span>
+                        </li>
+                        <li>
+                            <img src="assets/images/icons/video-play-white.svg" alt="" width="34" height="34" loading="lazy" />
+                            <div><strong>Langganan musik</strong><small>Hiburan · Kartu</small></div>
+                            <span class="landing-receipt-amount">Rp 55.000</span>
+                        </li>
+                    </ul>
+                    <div class="landing-receipt-total"><span>Total pengeluaran</span><strong class="landing-receipt-amount">Rp 108.000</strong></div>
+                </figure>
+            </section>
+
+            <section class="landing-section" id="fitur" aria-labelledby="landing-features-title" tabindex="-1">
+                <div class="landing-section-copy">
+                    <h2 id="landing-features-title">Lihat saldo dan pahami pola belanjamu.</h2>
+                </div>
+                <div class="landing-features">
+                    <article class="landing-feature">
+                        <img class="landing-feature-icon" src="assets/images/icons/cards-white.svg" alt="" width="40" height="40" loading="lazy" />
+                        <h3>Saldo per dompet</h3>
+                        <p>Pisahkan tunai, rekening, dan e-wallet. Pilih dompet saat mencatat transaksi agar saldo dompet itu ikut diperbarui.</p>
+                    </article>
+                    <article class="landing-feature">
+                        <img class="landing-feature-icon" src="assets/images/icons/presention-chart-white.svg" alt="" width="40" height="40" loading="lazy" />
+                        <h3>Grafik mingguan</h3>
+                        <p>Pilih minggu di grafik untuk melihat rincian per kategori. Buka kategori yang menarik perhatianmu untuk menelusuri transaksi terkait.</p>
+                    </article>
+                    <article class="landing-feature">
+                        <img class="landing-feature-icon" src="assets/images/icons/note-white.svg" alt="" width="40" height="40" loading="lazy" />
+                        <h3>Ekspor ke Excel</h3>
+                        <p>Unduh file Excel dengan lembar Transaksi dan Dompet. Simpan salinannya atau olah lagi di spreadsheet.</p>
+                    </article>
+                </div>
+            </section>
+
+            <section class="landing-section landing-gallery" id="intip-aplikasi" aria-labelledby="landing-gallery-title">
+                <div class="landing-gallery-heading">
+                    <div class="landing-section-copy">
+                        <h2 id="landing-gallery-title">Intip Saldoskop dari dekat.</h2>
+                        <p>Lihat bagaimana catatan harian muncul di beranda, laporan, dan dompet. Nominal di galeri ini menggunakan data ilustrasi.</p>
+                    </div>
+                    <div class="landing-gallery-controls" hidden>
+                        <button type="button" data-gallery-step="-1" aria-label="Layar sebelumnya" aria-controls="landing-gallery-track">
+                            <span class="landing-gallery-arrow" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" data-gallery-step="1" aria-label="Layar berikutnya" aria-controls="landing-gallery-track">
+                            <span class="landing-gallery-arrow" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="landing-gallery-track" id="landing-gallery-track" role="region" aria-label="Tangkapan layar aplikasi" tabindex="0">
+                    <figure class="landing-gallery-slide">
+                        <figcaption>
+                            <h3>Beranda</h3>
+                            <p>Ringkasan pemasukan dan pengeluaran 30 hari terakhir.</p>
+                        </figcaption>
+                        <img src="assets/images/screenshots/beranda.webp" alt="Ringkasan arus kas bersih Rp 4.528.950 dan daftar transaksi terakhir." width="780" height="1688" loading="lazy" decoding="async" />
+                    </figure>
+                    <figure class="landing-gallery-slide">
+                        <figcaption>
+                            <h3>Transaksi</h3>
+                            <p>Cari catatan belanja dan lihat dompet yang dipakai.</p>
+                        </figcaption>
+                        <img src="assets/images/screenshots/transaksi.webp" alt="Riwayat transaksi berisi belanja mingguan, ongkos ojek, dan makan siang dengan dompet masing-masing." width="780" height="1688" loading="lazy" decoding="async" />
+                    </figure>
+                    <figure class="landing-gallery-slide">
+                        <figcaption>
+                            <h3>Laporan</h3>
+                            <p>Bandingkan pengeluaran mingguan dan rincian per kategori.</p>
+                        </figcaption>
+                        <img src="assets/images/screenshots/laporan.webp" alt="Grafik batang pengeluaran November dengan total Rp 4.797.850 dan rincian per kategori." width="780" height="1688" loading="lazy" decoding="async" />
+                    </figure>
+                    <figure class="landing-gallery-slide">
+                        <figcaption>
+                            <h3>Dompet</h3>
+                            <p>Pantau saldo rekening, e-wallet, dan uang tunai.</p>
+                        </figcaption>
+                        <img src="assets/images/screenshots/dompet.webp" alt="Tiga kartu saldo untuk Rekening BCA, GoPay, dan Tunai." width="780" height="1688" loading="lazy" decoding="async" />
+                    </figure>
+                </div>
+
+                <div class="landing-gallery-dots" role="group" aria-label="Posisi galeri" hidden></div>
+            </section>
+
+            <section class="landing-section landing-split" id="cara-mulai" aria-labelledby="landing-steps-title" tabindex="-1">
+                <div class="landing-section-copy">
+                    <h2 id="landing-steps-title">Jadikan mencatat bagian dari rutinitasmu.</h2>
+                    <p>Pilih satu waktu untuk meninjau catatan, misalnya Jumat malam atau Minggu pagi. Mulai hari ini dari transaksi yang baru saja kamu lakukan.</p>
+                </div>
+                <ol class="landing-steps">
+                    <li><div><h3>Isi nominalnya</h3><p>Pilih Pemasukan atau Pengeluaran, lalu isi jumlah dan tanggal transaksi.</p></div></li>
+                    <li><div><h3>Kelompokkan transaksi</h3><p>Pilih kategori seperti Makan &amp; minum. Isi dompet bila kamu ingin saldonya ikut diperbarui.</p></div></li>
+                    <li><div><h3>Tinjau di akhir minggu</h3><p>Buka Laporan dan periksa kategori belanja yang berulang, seperti ongkir atau langganan.</p></div></li>
+                </ol>
+            </section>
+
+            <section class="landing-section landing-split landing-faq" id="sebelum-mulai" aria-labelledby="landing-faq-title">
+                <div class="landing-section-copy">
+                    <h2 id="landing-faq-title">Sebelum mulai.</h2>
+                </div>
+                <div class="landing-faq-list">
+                    <details>
+                        <summary>Perlu akun untuk mulai mencatat?</summary>
+                        <p>Mode tamu bisa langsung digunakan. Catatan tamu tersimpan di browser yang kamu pakai saat mencatat.</p>
+                    </details>
+                    <details>
+                        <summary>Bisa membuka catatan di perangkat lain?</summary>
+                        <p>Catatan yang dibuat setelah masuk bisa dibuka dari perangkat lain dengan akun Google yang sama. Saat ini akses Google tersedia untuk akun penguji yang terdaftar.</p>
+                    </details>
+                    <details>
+                        <summary>Bagaimana cara mencatat dari beberapa rekening?</summary>
+                        <p>Buat satu dompet untuk tiap rekening atau e-wallet, lalu isi saldo awal. Saat menambahkan transaksi, pilih dompet yang dipakai.</p>
+                    </details>
+                    <details>
+                        <summary>Kenapa namanya Saldoskop?</summary>
+                        <p>Saldoskop menggabungkan <em>saldo</em> dan <em>skop</em> dari kata <em>teleskop</em>. Berawal dari angka saldo, kamu bisa melihat lebih dekat ke mana uangmu pergi lewat catatan transaksi dan grafik pengeluaran. Itu juga alasan si kura-kura membawa teleskop.</p>
+                    </details>
+                </div>
+            </section>
+
+            <section class="landing-cta" aria-labelledby="landing-cta-title">
+                <div class="landing-section-copy">
+                    <h2 id="landing-cta-title">Catat pengeluaran terakhirmu.</h2>
+                    <p>Ambil satu struk belanja. Masukkan nominalnya dan pilih kategorinya di Saldoskop.</p>
+                    <div class="landing-actions">
+                        <a class="landing-primary" href="/transactions/new">Mulai mencatat <span class="landing-primary-arrow" aria-hidden="true"></span></a>
+                        <a class="landing-secondary" href="/sign-in">Masuk dengan Google</a>
+                    </div>
+                </div>
+                <img src="assets/images/illustrations/saldoskop-sambutan.webp" alt="" width="320" height="320" loading="lazy" />
+            </section>
+        </main>
+        <script type="module" src="js/landing-gallery.js"></script>
     </body>
 </html>

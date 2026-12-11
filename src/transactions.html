@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Saldoskop - Riwayat transaksi</title>
+        <meta name="description" content="Riwayat dan laporan transaksi" />
+        <link href="./input.css" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+        <!-- Favicon -->
+        <link rel="icon" type="image/svg+xml" sizes="any" href="assets/images/logos/saldoskop.svg" />
+        <link rel="apple-touch-icon" href="assets/images/logos/saldoskop-touch.png" />
+
+        <!-- Open Graph Meta Tags -->
+        <meta property="og:title" content="Riwayat transaksi" />
+        <meta property="og:description" content="Riwayat dan laporan transaksi" />
+        <meta property="og:type" content="website" />
+    </head>
+    <body>
+        <div class="money-shell money-history">
+            <header class="money-subpage-header">
+                <a href="/home" class="money-icon-button" aria-label="Kembali ke Beranda"><img src="assets/images/icons/arrow-left-white.svg" alt="" /></a>
+                <h1>Transaksi</h1>
+                <a href="/transactions/new?return=history" id="history-add" class="money-icon-button money-icon-accent" aria-label="Tambah transaksi">+</a>
+            </header>
+            <main id="history" aria-label="Riwayat dan laporan">
+                <nav class="money-view-tabs" aria-label="Tampilan transaksi">
+                    <a id="history-link" href="/transactions">Riwayat</a>
+                    <a id="report-link" href="/reports">Laporan</a>
+                </nav>
+                <div class="record-month">
+                    <button type="button" id="previous-month" class="record-control" aria-label="Bulan sebelumnya">‹</button>
+                    <button type="button" id="month" class="record-control calendar-trigger">
+                        <img src="assets/images/icons/calendar-white.svg" alt="" />
+                        <span data-calendar-value>Pilih bulan</span>
+                    </button>
+                    <button type="button" id="next-month" class="record-control" aria-label="Bulan berikutnya">›</button>
+                    <button type="button" id="current-month" class="money-text-link">Bulan ini</button>
+                </div>
+                <div class="record-filters">
+                    <div class="record-search">
+                        <input type="search" id="search" class="record-control" aria-label="Cari transaksi" placeholder="Cari catatan, kategori, atau nominal">
+                        <button type="button" id="clear-search" aria-label="Hapus pencarian" hidden>×</button>
+                    </div>
+                    <button type="button" id="type-filter" class="record-control">Semua jenis</button>
+                    <button type="button" id="category-filter" class="record-control">Semua kategori</button>
+                </div>
+                <button type="button" id="clear-week" class="money-text-link" hidden></button>
+                <div class="export-actions">
+                    <p id="export-status" role="status" hidden></p>
+                    <button type="button" id="export-excel" class="record-control">Ekspor Excel</button>
+                </div>
+                <section id="weekly-report" aria-labelledby="weekly-title" hidden>
+                    <header class="money-section-heading">
+                        <div><h2 id="weekly-title"></h2><strong id="report-total">Rp0</strong></div>
+                    </header>
+                    <div id="report-chart" hidden>
+                        <h3>Tren per minggu</h3>
+                        <div class="report-chart-frame">
+                            <div id="report-axis" aria-hidden="true"></div>
+                            <ul id="weekly-bars" aria-label="Grafik transaksi per minggu"></ul>
+                        </div>
+                        <div class="report-chart-caption">
+                            <p id="report-chart-caption" role="status"></p>
+                            <button type="button" class="money-text-link" id="report-week-all" hidden>Semua minggu</button>
+                        </div>
+                    </div>
+                </section>
+                <div id="activity" class="money-record-list"></div>
+                <p id="notice" role="status" class="sr-only"></p>
+            </main>
+            <nav class="money-nav" aria-label="Navigasi utama" data-section="report" hidden></nav>
+        </div>
+        <script type="module" src="js/ledger.js"></script>
+    </body>
+</html>

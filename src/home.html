@@ -1,271 +1,94 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Uang Money Tracker - Home</title>
-        <meta name="description" content="Wallet management list" />
-        <link href="./output.css" rel="stylesheet" />
+        <title>Saldoskop - Home</title>
+        <meta name="description" content="Ringkasan transaksi dan dompet Saldoskop" />
+        <link href="./input.css" rel="stylesheet" />
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
 
         <!-- Favicon -->
-        <link rel="icon" type="image/png" sizes="32x32" href="assets/images/logos/company-non-teks.png" />
-        <link rel="apple-touch-icon" href="assets/images/logos/company-non-teks.png" />
+        <link rel="icon" type="image/svg+xml" sizes="any" href="assets/images/logos/saldoskop.svg" />
+        <link rel="apple-touch-icon" href="assets/images/logos/saldoskop-touch.png" />
 
         <!-- Open Graph Meta Tags -->
         <meta property="og:title" content="Home" />
-        <meta property="og:description" content="Wallet management list" />
-        <meta property="og:png" content="https://uang-money-tracker.vercel.app/assets/images/logos/company-non-teks.png" />
-        <meta property="og:url" content="https://uang-money-tracker.vercel.app" />
+        <meta property="og:description" content="Ringkasan transaksi dan dompet Saldoskop" />
         <meta property="og:type" content="website" />
     </head>
     <body>
-        <div class="relative mx-auto flex min-h-screen max-w-[640px] flex-col gap-[30px] overflow-hidden bg-uang-black py-[30px] text-white pb-[134px]">
-            <span class="size-[222px] rounded-full absolute bg-[#292929] top-[-45px] left-[-49px] blur-[55px]"></span>
-            <span class="size-[222px] rounded-full absolute bg-[#292929] top-[436px] right-[-65px] blur-[55px]"></span>
-            <section id="NavTop" class="flex justify-between items-center relative px-5">
-                <img src="assets/images/logos/company-non-teks.svg" alt="icon" class="size-[50px] shrink-0" />
-                <div class="flex items-center gap-3">
-                    <a href="" class="shrink-0">
-                        <div class="flex p-[13px] rounded-full bg-white/10 hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
-                            <img src="assets/images/icons/notification-white.svg" alt="icon" class="size-6 shrink-0" />
+        <div class="money-shell money-home">
+            <header class="money-top">
+                <a class="money-brand" href="/home" aria-label="Saldoskop, Beranda">
+                    <img src="assets/images/logos/saldoskop.svg" alt="" />
+                    <span>Saldoskop</span>
+                </a>
+                <a href="/profile" class="money-avatar" aria-label="Profil">
+                    <img src="assets/images/photos/photo-1.png" alt="" />
+                </a>
+            </header>
+            <main class="money-content">
+                <section aria-labelledby="summary-title" class="money-summary">
+                    <header class="money-section-heading">
+                        <div>
+                            <h1 id="summary-title">Ringkasan</h1>
+                            <p>30 hari terakhir</p>
                         </div>
-                    </a>
-                    <a href="profile-settings-free.html" class="shrink-0">
-                        <div class="flex justify-center items-center size-[50px] rounded-full overflow-hidden hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
-                            <img src="assets/images/photos/photo-1.png" alt="image" class="size-full object-cover" />
+                        <a class="money-report-link" href="/reports">
+                            <img src="assets/images/icons/presention-chart-white.svg" alt="" />
+                            Laporan
+                        </a>
+                    </header>
+                    <div class="money-summary-overview">
+                        <div class="money-net">
+                            <span>Arus kas bersih</span>
+                            <strong id="home-net">Rp0</strong>
                         </div>
-                    </a>
-                </div>
-            </section>
-            <section id="Wallets">
-                <div class="swiper w-full overflow-x-hidden">
-                    <div class="swiper-wrapper">
-                        <div class="swiper-slide !w-fit">
-                            <div class="flex items-center h-[194px] p-[2px] bg-white/10 rounded-[20px]">
-                                <a href="wallets-add.html" class="h-full">
-                                    <div class="flex flex-col rounded-[18px] items-center gap-3 justify-center h-full px-[18px] hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
-                                        <h2 class="[writing-mode:vertical-lr] rotate-180">Add Wallet</h2>
-                                        <img src="assets/images/icons/cards-white.svg" alt="icon" class="size-6 shrink-0" />
-                                    </div>
-                                </a>
-                            </div>
+                        <img class="money-summary-mascot" src="assets/images/illustrations/saldoskop-teleskop.webp" alt="" width="320" height="320" />
+                    </div>
+                    <dl class="money-metrics">
+                        <div>
+                            <dt><img src="assets/images/icons/trend-up-green.svg" alt="" /> Pemasukan</dt>
+                            <dd id="home-income">Rp0</dd>
                         </div>
-                        <div class="swiper-slide !w-fit">
-                            <div class="rounded-[30px] p-5 bg-uang-blue flex flex-col gap-[40px] w-[220px]">
-                                <div>
-                                    <h3 class="text-sm leading-[21px]">BCA Solitaire</h3>
-                                    <strong class="font-bold text-[32px] leading-[48px]">$12,892,521</strong>
-                                </div>
-                                <div>
-                                    <h3 class="text-sm leading-[21px]">Name</h3>
-                                    <p class="font-semibold leading-[24px]">Shayna Wijaya</p>
-                                </div>
-                            </div>
+                        <div>
+                            <dt><img src="assets/images/icons/trend-down-red.svg" alt="" /> Pengeluaran</dt>
+                            <dd id="home-expense">Rp0</dd>
                         </div>
-                        <div class="swiper-slide !w-fit">
-                            <div class="rounded-[30px] p-5 bg-uang-yellow flex flex-col gap-[40px] w-[220px]">
-                                <div>
-                                    <h3 class="text-sm leading-[21px] text-uang-black">Amex Platinum</h3>
-                                    <strong class="font-bold text-[32px] leading-[48px] text-uang-black">$211,393</strong>
-                                </div>
-                                <div>
-                                    <h3 class="text-sm leading-[21px] text-uang-black">Name</h3>
-                                    <p class="font-semibold leading-[24px] text-uang-black">Shayna Wijaya</p>
-                                </div>
-                            </div>
+                    </dl>
+                </section>
+                <section id="LatestRecords" aria-labelledby="recent-title">
+                    <p id="home-load-error" class="wallet-error" role="alert" hidden>Transaksi gagal dimuat. Coba muat ulang halaman.</p>
+                    <header class="money-section-heading">
+                        <h2 id="recent-title">Transaksi terakhir</h2>
+                        <a class="money-text-link" href="/transactions">Lihat semua <span aria-hidden="true">›</span></a>
+                    </header>
+                    <div id="NoLatestRecords" class="money-empty">
+                        <img src="assets/images/icons/note-favorite-white.svg" alt="" />
+                        <div>
+                            <h3>Belum ada transaksi</h3>
+                            <p>Mulai dengan mencatat pengeluaran atau pemasukan.</p>
+                            <a class="money-text-link" href="/transactions/new">Catat transaksi pertama <span aria-hidden="true">›</span></a>
                         </div>
                     </div>
-                </div>
-            </section>
-            <section id="Tabs" class="px-[10px] mx-5 pt-[10px] pb-[14px] bg-white/10 rounded-[18px] flex flex-col gap-4 relative">
-                <div id="TabButtons" class="grid grid-cols-2 gap-3">
-                    <button type="button" class="active [&.active]:bg-white rounded-[14px] [&.active]:text-uang-black font-semibold py-3 bg-white/10 text-white transition-all duration-300">My Incomes</button>
-                    <button type="button" class="[&.active]:bg-white rounded-[14px] [&.active]:text-uang-black font-semibold py-3 bg-white/10 text-white transition-all duration-300">My Expenses</button>
-                </div>
-                <div class="TabValues">
-                    <div id="ContainerMyIncomes" class="flex items-center justify-between px-[10px]">
-                        <div class="flex flex-col gap-[2px]">
-                            <h3 class="text-sm leading-[21px] text-white/50">Last 30 Days</h3>
-                            <strong class="font-bold text-[32px] leading-[48px]">$12,892,521</strong>
-                        </div>
-                        <div class="flex items-center gap-[6px] shrink-0 max-w-1/2">
-                            <p class="font-semibold leading-[24px] text-uang-green text-end break-words max-w-[97px]">+200%</p>
-                            <img src="assets/images/icons/trend-up-green.svg" alt="icon" class="size-5 shrink-0" />
-                        </div>
+                    <div id="ListLatestRecords" class="money-record-list"></div>
+                </section>
+                <section id="Wallets" aria-labelledby="wallet-title">
+                    <header class="money-section-heading">
+                        <h2 id="wallet-title">Dompet</h2>
+                        <a class="money-text-link" href="/wallets">Lihat semua <span aria-hidden="true">›</span></a>
+                    </header>
+                    <div id="HomeWallets" class="money-wallets" tabindex="0" role="region" aria-label="Kartu dompet">
+                        <a href="/wallets/new" class="money-wallet money-wallet-add">
+                            <span aria-hidden="true">+</span> Tambah dompet
+                        </a>
                     </div>
-                    <div id="ContainerMyExpenses" class="flex items-center justify-between px-[10px]">
-                        <div class="flex flex-col gap-[2px]">
-                            <h3 class="text-sm leading-[21px] text-white/50">Last 30 Days</h3>
-                            <strong class="font-bold text-[32px] leading-[48px]">$5,491,394</strong>
-                        </div>
-                        <div class="flex items-center gap-[6px] shrink-0 max-w-1/2">
-                            <p class="font-semibold leading-[24px] text-uang-red text-end break-words max-w-[97px]">-22%</p>
-                            <img src="assets/images/icons/trend-down-red.svg" alt="icon" class="size-5 shrink-0" />
-                        </div>
-                    </div>
-                </div>
-            </section>
-            <section id="LatestRecords" class="flex flex-col gap-4 px-5 relative">
-                <div class="flex items-center justify-between">
-                    <h2 class="font-semibold text-lg leading-[27px]">Latest Records</h2>
-                    <a href="tracking-records.html">
-                        <div class="px-3 py-2 rounded-full bg-white/10 text-center hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
-                            <p class="font-semibold text-sm leading-[21px]">View All</p>
-                        </div>
-                    </a>
-                </div>
-                <div id="NoLatestRecords" class="flex items-center gap-[14px]">
-                    <div class="p-4 rounded-full bg-white/10 shrink-0">
-                        <img src="assets/images/icons/note-favorite-white.svg" alt="icon" class="size-7 shrink-0" />
-                    </div>
-                    <div class="flex flex-col gap-[2px]">
-                        <h3 class="font-semibold">No Records</h3>
-                        <p class="text-sm leading-[21px] text-white/50">Make sure you lorem dolor</p>
-                    </div>
-                </div>
-                <div id="ListLatestRecords" class="flex flex-col gap-4">
-                    <a href="tracking-records-items-details.html">
-                        <div class="list flex items-center justify-between gap-[1px]">
-                            <div class="flex items-center gap-[14px]">
-                                <div class="p-4 rounded-full bg-white/10 shrink-0">
-                                    <img src="assets/images/icons/brush-white.svg" alt="icon" class="size-7 shrink-0" />
-                                </div>
-                                <div class="flex flex-col gap-[2px]">
-                                    <h3 class="font-semibold">Dinning Lights</h3>
-                                    <p class="text-sm leading-[21px] text-white/50">11 Jan, 2025</p>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <p class="text-uang-red font-semibold break-words max-w-[110px]">- $221</p>
-                                <img src="assets/images/icons/arrow-down.svg" alt="icon" class="size-6 shrink-0" />
-                            </div>
-                        </div>
-                    </a>
-                    <a href="tracking-records-items-details.html">
-                        <div class="list flex items-center justify-between gap-[1px]">
-                            <div class="flex items-center gap-[14px]">
-                                <div class="p-4 rounded-full bg-white/10 shrink-0">
-                                    <img src="assets/images/icons/award-white.svg" alt="icon" class="size-7 shrink-0" />
-                                </div>
-                                <div class="flex flex-col gap-[2px]">
-                                    <h3 class="font-semibold">Menang Lomba</h3>
-                                    <p class="text-sm leading-[21px] text-white/50">11 Jan, 2025</p>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <p class="text-uang-green font-semibold break-words max-w-[110px]">+ $10,000</p>
-                                <img src="assets/images/icons/arrow-down.svg" alt="icon" class="size-6 shrink-0" />
-                            </div>
-                        </div>
-                    </a>
-                    <a href="tracking-records-items-details.html">
-                        <div class="list flex items-center justify-between gap-[1px]">
-                            <div class="flex items-center gap-[14px]">
-                                <div class="p-4 rounded-full bg-white/10 shrink-0">
-                                    <img src="assets/images/icons/building-3-white.svg" alt="icon" class="size-7 shrink-0" />
-                                </div>
-                                <div class="flex flex-col gap-[2px]">
-                                    <h3 class="font-semibold">House Rent</h3>
-                                    <p class="text-sm leading-[21px] text-white/50">8 Jan, 2025</p>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <p class="text-uang-red font-semibold break-words max-w-[110px]">- $12,221</p>
-                                <img src="assets/images/icons/arrow-down.svg" alt="icon" class="size-6 shrink-0" />
-                            </div>
-                        </div>
-                    </a>
-                    <a href="tracking-records-items-details.html">
-                        <div class="list flex items-center justify-between gap-[1px]">
-                            <div class="flex items-center gap-[14px]">
-                                <div class="p-4 rounded-full bg-white/10 shrink-0">
-                                    <img src="assets/images/icons/gas-station-white.svg" alt="icon" class="size-7 shrink-0" />
-                                </div>
-                                <div class="flex flex-col gap-[2px]">
-                                    <h3 class="font-semibold">School Tuition</h3>
-                                    <p class="text-sm leading-[21px] text-white/50">5 Jan, 2025</p>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <p class="text-uang-red font-semibold break-words max-w-[110px]">- $5,124</p>
-                                <img src="assets/images/icons/arrow-down.svg" alt="icon" class="size-6 shrink-0" />
-                            </div>
-                        </div>
-                    </a>
-                    <a href="tracking-records-items-details.html">
-                        <div class="list flex items-center justify-between gap-[1px]">
-                            <div class="flex items-center gap-[14px]">
-                                <div class="p-4 rounded-full bg-white/10 shrink-0">
-                                    <img src="assets/images/icons/brifecase-tick-white.svg" alt="icon" class="size-7 shrink-0" />
-                                </div>
-                                <div class="flex flex-col gap-[2px]">
-                                    <h3 class="font-semibold">Freelancing</h3>
-                                    <p class="text-sm leading-[21px] text-white/50">2 Jan, 2025</p>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <p class="text-uang-green font-semibold break-words max-w-[110px]">+ $2,500</p>
-                                <img src="assets/images/icons/arrow-down.svg" alt="icon" class="size-6 shrink-0" />
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            </section>
-            <nav class="fixed bottom-0 left-0 right-0 z-30 mx-auto w-full">
-                <div class="mx-auto max-w-[640px] flex relative">
-                    <div class="relative w-full flex h-[95px] bg-white/10 mask-hole backdrop-blur-[10px] rounded-t-[50px]"></div>
-                    <ul class="absolute bottom-0 left-0 right-0 w-full h-full px-5 flex justify-evenly">
-                        <li class="group active">
-                            <a href="home.html">
-                                <div class="flex flex-col gap-1 items-center py-[23px] w-[58px]">
-                                    <img src="assets/images/icons/home-trend-up-white.svg" alt="icon" class="size-6 shrink-0 group-[&.active]:hidden block" />
-                                    <img src="assets/images/icons/home-trend-up-yellow.svg" alt="icon" class="size-6 shrink-0 hidden group-[&.active]:block" />
-                                    <p class="text-sm leading-[21px] text-center group-[&.active]:font-semibold group-[&.active]:text-uang-yellow">Home</p>
-                                </div>
-                            </a>
-                        </li>
-                        <li class="group">
-                            <a href="pro-benefit-locked.html">
-                                <div class="flex flex-col gap-1 items-center py-[23px] w-[58px]">
-                                    <img src="assets/images/icons/crown-white.svg" alt="icon" class="size-6 shrink-0 group-[&.active]:hidden block" />
-                                    <img src="assets/images/icons/crown-yellow.svg" alt="icon" class="size-6 shrink-0 hidden group-[&.active]:block" />
-                                    <p class="text-sm leading-[21px] text-center group-[&.active]:font-semibold group-[&.active]:text-uang-yellow">Courses</p>
-                                </div>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="choose-category.html">
-                                <div class="flex flex-col gap-1 items-center mt-[-9px]">
-                                    <img src="assets/images/icons/note-favorite-black-bg-yellow.svg" alt="icon" class="size-[60px] shrink-0" />
-                                </div>
-                            </a>
-                        </li>
-                        <li class="group">
-                            <a href="contacts.html">
-                                <div class="flex flex-col gap-1 items-center py-[23px] w-[58px]">
-                                    <img src="assets/images/icons/user-square-white.svg" alt="icon" class="size-6 shrink-0 group-[&.active]:hidden block" />
-                                    <img src="assets/images/icons/user-square-yellow.svg" alt="icon" class="size-6 shrink-0 hidden group-[&.active]:block" />
-                                    <p class="text-sm leading-[21px] text-center group-[&.active]:font-semibold group-[&.active]:text-uang-yellow">Contact</p>
-                                </div>
-                            </a>
-                        </li>
-                        <li class="group">
-                            <a href="wallets.html">
-                                <div class="flex flex-col gap-1 items-center py-[23px] w-[58px]">
-                                    <img src="assets/images/icons/cards-white-horizontal.svg" alt="icon" class="size-6 shrink-0 group-[&.active]:hidden block" />
-                                    <img src="assets/images/icons/cards-yellow.svg" alt="icon" class="size-6 shrink-0 hidden group-[&.active]:block" />
-                                    <p class="text-sm leading-[21px] text-center group-[&.active]:font-semibold group-[&.active]:text-uang-yellow">Wallets</p>
-                                </div>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </nav>
+                </section>
+            </main>
+            <nav class="money-nav" aria-label="Navigasi utama" data-section="home" hidden></nav>
         </div>
-        <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-        <script src="js/swiper.js"></script>
-        <script src="js/tabs.js"></script>
+        <script type="module" src="js/ledger.js"></script>
+        <script type="module" src="js/wallets.js"></script>
     </body>
 </html>
