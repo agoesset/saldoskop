@@ -10,6 +10,9 @@ const source = resolve(project, "src");
 const output = resolve(project, "dist");
 const legacyPages = {
     "/choose-category": "/transactions/new",
+    "/add-item-category": "/transactions/new",
+    "/finalizing-item": "/transactions/new",
+    "/add-item-success": "/transactions",
     "/tracking-records": "/transactions",
     "/tracking-records-items-details": "/transactions/detail",
     "/wallets-add": "/wallets/new",

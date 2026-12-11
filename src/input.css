@@ -13,11 +13,6 @@ body {
     --color-uang-red: #FF1B1B;
 }
 
-.remove-alt-photo[src="#"],
-.remove-alt-photo[src=""] {
-    display: none;
-}
-
 .slide-right {
     animation: slide-right 20s infinite linear;
 }

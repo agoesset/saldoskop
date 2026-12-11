@@ -25,16 +25,13 @@
                 <a id="edit-record" class="money-text-link" hidden>Edit</a>
             </header>
             <main class="money-detail">
-                <section id="Photo" class="w-full h-[300px] rounded-[30px] overflow-hidden flex justify-center items-center">
-                    <img src="/assets/images/thumbnails/items-details-1.png" alt="image" class="w-full h-full object-cover" />
-                </section>
-                <section id="ListDetails" class="flex flex-col gap-4">
+                <section id="ListDetails" class="flex flex-col gap-4" hidden>
                     <div data-field="name" class="list flex items-center gap-3 py-3 px-4 rounded-[20px] bg-white/10">
                         <img src="/assets/images/icons/note-favorite-white.svg" alt="icon" class="size-6 shrink-0" />
                         <div class="h-[45px] w-px bg-white/20"></div>
                         <div>
                             <h2 class="text-sm leading-[21px] text-white/50">Catatan</h2>
-                            <p class="font-semibold">Baju Anak Ulang Tahun</p>
+                            <p class="font-semibold"></p>
                         </div>
                     </div>
                     <div data-field="amount" class="list flex items-center gap-3 py-3 px-4 rounded-[20px] bg-white/10">
@@ -42,16 +39,15 @@
                         <div class="h-[45px] w-px bg-white/20"></div>
                         <div>
                             <h2 class="text-sm leading-[21px] text-white/50">Nominal</h2>
-                            <p class="font-semibold">18,293|</p>
+                            <p class="font-semibold"></p>
                         </div>
                     </div>
-                    <hr class="border-white/20" />
                     <div data-field="type" class="list flex items-center gap-3 py-3 px-4 rounded-[20px] bg-white/10">
                         <img src="/assets/images/icons/menu-board-white.svg" alt="icon" class="size-6 shrink-0" />
                         <div class="h-[45px] w-px bg-white/20"></div>
                         <div>
                             <h2 class="text-sm leading-[21px] text-white/50">Jenis</h2>
-                            <p class="font-semibold">Expense</p>
+                            <p class="font-semibold"></p>
                         </div>
                     </div>
                     <div data-field="category" class="list flex items-center gap-3 py-3 px-4 rounded-[20px] bg-white/10">
@@ -59,24 +55,15 @@
                         <div class="h-[45px] w-px bg-white/20"></div>
                         <div>
                             <h2 class="text-sm leading-[21px] text-white/50">Kategori</h2>
-                            <p class="font-semibold">Shopping</p>
+                            <p class="font-semibold"></p>
                         </div>
                     </div>
-                    <div class="list flex items-center gap-3 py-3 px-4 rounded-[20px] bg-white/10">
-                        <img src="/assets/images/icons/note-white.svg" alt="icon" class="size-6 shrink-0" />
-                        <div class="h-[45px] w-px bg-white/20"></div>
-                        <div>
-                            <h2 class="text-sm leading-[21px] text-white/50">Sub Category</h2>
-                            <p class="font-semibold">Groceries</p>
-                        </div>
-                    </div>
-                    <hr class="border-white/20" />
                     <div data-field="wallet" class="list flex items-center gap-3 py-3 px-4 rounded-[20px] bg-white/10">
                         <img src="/assets/images/icons/cards-white.svg" alt="" class="size-6 shrink-0" />
                         <div class="h-[45px] w-px bg-white/20"></div>
                         <div>
                             <h2 class="text-sm leading-[21px] text-white/50">Dompet</h2>
-                            <p class="font-semibold">Tanpa dompet</p>
+                            <p class="font-semibold"></p>
                         </div>
                     </div>
                     <div data-field="date" class="list flex items-center gap-3 py-3 px-4 rounded-[20px] bg-white/10">
@@ -84,15 +71,7 @@
                         <div class="h-[45px] w-px bg-white/20"></div>
                         <div>
                             <h2 class="text-sm leading-[21px] text-white/50">Tanggal</h2>
-                            <p class="font-semibold">23 Jan, 2030</p>
-                        </div>
-                    </div>
-                    <div class="list flex items-center gap-3 py-3 px-4 rounded-[20px] bg-white/10">
-                        <img src="/assets/images/icons/receipt-search-white.svg" alt="icon" class="size-6 shrink-0" />
-                        <div class="h-[45px] w-px bg-white/20"></div>
-                        <div>
-                            <h2 class="text-sm leading-[21px] text-white/50">Payment Status</h2>
-                            <p class="font-semibold">Terbayar Lunas</p>
+                            <p class="font-semibold"></p>
                         </div>
                     </div>
                 </section>
@@ -109,8 +88,6 @@
             </dialog>
             <nav class="money-nav" aria-label="Navigasi utama" data-section="report" hidden></nav>
         </div>
-        <script type="module" src="/js/tabs.js"></script>
-        <script type="module" src="/js/record-type.js"></script>
         <script type="module" src="/js/ledger.js"></script>
     </body>
 </html>

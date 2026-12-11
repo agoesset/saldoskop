@@ -764,30 +764,52 @@ function initEntry(form) {
     });
 }
 
+function legacyDetail() {
+    const name = params.get("name");
+    const type = params.get("type") === "income" ? "income" : "expense";
+    const category = params.get("category");
+    if (name === null || !recordCategories[type].some(([value]) => value === category)) return null;
+    return {
+        fields: {
+            name,
+            amount: params.get("amount"),
+            type: type === "income" ? "Income" : "Expense",
+            category,
+            date: params.get("date"),
+        },
+        back: `/transactions?${new URLSearchParams({ type, category })}`,
+    };
+}
+
 function renderDetail(details) {
-    const record = readRecords().find((entry) => entry.id === recordId);
+    const record = recordId ? readRecords().find((entry) => entry.id === recordId) : null;
+    const legacy = recordId ? null : legacyDetail();
     const edit = document.querySelector("#edit-record");
     const remove = document.querySelector("#delete-record");
-    document.querySelector("#Photo").hidden = true;
-    if (!record) {
+    details.hidden = false;
+    if (!record && !legacy) {
         details.replaceChildren(element("p", "Transaksi tidak ditemukan di browser ini.", "text-white/50"));
         edit.hidden = true;
         remove.hidden = true;
         return;
     }
-    const fields = {
+    const fields = record ? {
         name: record.note || labels[record.category],
         amount: currency.format(record.amount),
         type: typeLabels[record.type],
         category: labels[record.category],
         wallet: transactionWalletName(record, walletNameIndex()) || "Tanpa dompet",
         date: formatDate(record.date),
-    };
-    details.querySelectorAll(".list, hr").forEach((row) => {
+    } : legacy.fields;
+    details.querySelectorAll("[data-field]").forEach((row) => {
         const value = fields[row.dataset.field];
         row.hidden = !value;
         if (value) row.querySelector("p").textContent = value;
     });
+    if (legacy) {
+        document.querySelector("#detail-back").href = legacy.back;
+        return;
+    }
     const context = recordContext();
     const month = context.month || record.date.slice(0, 7);
     edit.href = recordUrl("transactions/edit", record, context);
@@ -845,4 +867,4 @@ if (recent) {
     });
 }
 if (document.querySelector("#history")) initHistory();
-if (details && recordId) renderDetail(details);
+if (details) renderDetail(details);

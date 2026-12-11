@@ -1,6 +1,6 @@
 # Saldoskop
 
-Aplikasi pencatatan transaksi berbasis HTML multi-halaman, TypeScript, Vite, dan Tailwind CSS. Proyek ini berangkat dari [template Uang Money Tracker oleh BuildWithAngga](https://buildwithangga.com/kelas/source-code-html-tailwind-css-figma-web-uang-money-tracker). Halaman aplikasi ada di `src/` dan desain awal tersedia di [design/Uang Money Tracker.fig](design/Uang%20Money%20Tracker.fig).
+Aplikasi pencatatan transaksi berbasis HTML multi-halaman, TypeScript, Vite, dan Tailwind CSS. Proyek ini berangkat dari [template Uang Money Tracker oleh BuildWithAngga](https://buildwithangga.com/kelas/source-code-html-tailwind-css-figma-web-uang-money-tracker). Halaman aplikasi ada di `src/`.
 
 ## Jalankan di komputer lokal
 

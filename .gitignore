@@ -6,5 +6,6 @@ node_modules/
 src/generated/
 .wrangler/
 dist/
+/design/
 supabase/.temp/
 supabase/.branches/
