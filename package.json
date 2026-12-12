@@ -1,4 +1,5 @@
 {
+    "name": "saldoskop",
     "private": true,
     "type": "module",
     "engines": {

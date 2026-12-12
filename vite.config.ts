@@ -67,7 +67,7 @@ export default defineConfig(({ mode }) => {
             },
         },
         plugins: [tailwindcss(), {
-            name: "uang-static-assets",
+            name: "saldoskop-static-assets",
             configureServer(server) {
                 server.middlewares.use((request, response, next) => {
                     const url = new URL(request.url ?? "/", "http://localhost");
