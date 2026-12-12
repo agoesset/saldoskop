@@ -25,12 +25,18 @@
             </header>
             <main class="profile-content">
                 <section class="profile-identity" aria-labelledby="profile-name">
-                    <div class="profile-initials" id="profile-avatar" aria-hidden="true">U</div>
+                    <div class="profile-avatar profile-avatar-large" data-profile-avatar aria-hidden="true">T</div>
                     <div>
                         <h2 id="profile-name">Tamu</h2>
                         <div class="profile-identity-meta">
                             <p id="profile-account-label">Mode tamu</p>
                             <span class="profile-badge">Gratis</span>
+                        </div>
+                        <div class="profile-photo-controls" data-profile-photo-controls>
+                            <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Pilih foto profil" hidden />
+                            <button type="button" class="money-text-link" data-change-photo>Ubah foto</button>
+                            <button type="button" class="money-text-link" data-remove-photo hidden>Hapus foto unggahan</button>
+                            <p role="status" hidden></p>
                         </div>
                     </div>
                 </section>
@@ -47,11 +53,6 @@
                 <section class="profile-settings" aria-labelledby="profile-settings-title">
                     <h2 id="profile-settings-title">Pengaturan</h2>
                     <div class="profile-list">
-                        <div class="profile-row">
-                            <span class="profile-icon"><img src="assets/images/icons/user-edit-white.svg" alt="" /></span>
-                            <span class="profile-row-title">Edit profil</span>
-                            <span class="profile-row-status">Belum tersedia</span>
-                        </div>
                         <a href="/sign-in" class="profile-row" id="profile-sign-in">
                             <span class="profile-icon"><img src="assets/images/icons/shield-security-white.svg" alt="" /></span>
                             <span class="profile-row-title">Ke halaman masuk</span>

@@ -1,12 +1,9 @@
 import { signOut, user } from "./auth.ts";
+import { profileName } from "./profile-avatar.js";
 
 if (user) {
-    const name = [user.user_metadata?.full_name, user.user_metadata?.name, user.email]
-        .find((value) => typeof value === "string" && value.trim())?.trim() ?? "Akun Google";
-    const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
-    document.querySelector("#profile-name").textContent = name;
+    document.querySelector("#profile-name").textContent = profileName;
     document.querySelector("#profile-account-label").textContent = user.email || "Akun Google";
-    document.querySelector("#profile-avatar").textContent = initials;
     document.querySelector("#profile-sign-in").hidden = true;
     const button = document.querySelector("#profile-sign-out");
     button.hidden = false;
