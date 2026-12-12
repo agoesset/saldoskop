@@ -1,47 +1,131 @@
 # Saldoskop
 
-Aplikasi pencatatan transaksi berbasis HTML multi-halaman, TypeScript, Vite, dan Tailwind CSS. Proyek ini berangkat dari [template Uang Money Tracker oleh BuildWithAngga](https://buildwithangga.com/kelas/source-code-html-tailwind-css-figma-web-uang-money-tracker). Halaman aplikasi ada di `src/`.
+Saldoskop adalah aplikasi catatan keuangan pribadi untuk mencatat pemasukan dan pengeluaran, memantau saldo tiap dompet, dan meninjau pola belanja mingguan. Kamu bisa langsung mencatat sebagai tamu atau masuk dengan Google untuk membuka data akun dari perangkat lain.
 
-## Jalankan di komputer lokal
+**Coba aplikasinya di [saldoskop.aguss.id](https://saldoskop.aguss.id/).**
 
-Siapkan Node.js 22.12+ dan jalankan dari folder proyek.
+## Screenshot
+
+Keempat layar memakai catatan fiktif yang sama. Klik gambar untuk membuka ukuran penuh.
+
+| Beranda | Riwayat transaksi |
+| --- | --- |
+| <a href="src/assets/images/screenshots/beranda.webp"><img src="src/assets/images/screenshots/beranda.webp" alt="Beranda dengan ringkasan arus kas 30 hari dan transaksi terakhir" width="260"></a> | <a href="src/assets/images/screenshots/transaksi.webp"><img src="src/assets/images/screenshots/transaksi.webp" alt="Riwayat transaksi dengan pencarian, filter, dan daftar belanja" width="260"></a> |
+| **Laporan** | **Dompet** |
+| <a href="src/assets/images/screenshots/laporan.webp"><img src="src/assets/images/screenshots/laporan.webp" alt="Grafik pengeluaran mingguan dengan total dan rincian per kategori" width="260"></a> | <a href="src/assets/images/screenshots/dompet.webp"><img src="src/assets/images/screenshots/dompet.webp" alt="Saldo terpisah untuk rekening bank, e-wallet, dan uang tunai" width="260"></a> |
+
+Screenshot ini juga bisa digeser di [galeri landing page](https://saldoskop.aguss.id/#intip-aplikasi).
+
+## Fitur
+
+- **Transaksi.** Tambah, edit, atau hapus pemasukan dan pengeluaran. Formulir mendukung kalkulator nominal, kalender, kategori, pilihan dompet, dan catatan.
+- **Dompet.** Pisahkan saldo rekening, uang tunai, dan e-wallet. Saldo dompet yang dihitung otomatis mengikuti transaksi yang terhubung dengan dompet tersebut.
+- **Riwayat dan kategori.** Cari transaksi berdasarkan catatan, kategori, atau nominal. Saring hasil berdasarkan bulan, jenis, kategori, dan minggu.
+- **Laporan.** Lihat grafik pemasukan atau pengeluaran per minggu dan rincian per kategori. Pilih batang atau kategori untuk menelusuri transaksi yang membentuk total.
+- **Ekspor Excel.** Unduh satu file `.xlsx` berisi lembar **Transaksi** dan **Dompet** dari Riwayat atau Laporan.
+
+Halaman kursus dan paket Pro tersedia sebagai demo tampilan.
+
+## Jalankan secara lokal
+
+Siapkan Git dan Node.js **22.12 atau lebih baru** dengan npm.
 
 ```sh
+git clone https://github.com/agoesset/saldoskop.git
+cd saldoskop
 npm ci
 npm run dev
 ```
 
-Vite melayani perubahan UI di [http://127.0.0.1:4173](http://127.0.0.1:4173). Prototipe alur transaksi tersedia di [halaman prototipe](http://127.0.0.1:4173/prototypes/alur-transaksi/?view=report). Jalankan `npm run typecheck` untuk memeriksa TypeScript atau `npm run build` untuk menghasilkan aset produksi di `dist/`.
+Buka [http://127.0.0.1:4173](http://127.0.0.1:4173) dan pilih **Mulai mencatat**. Mode tamu siap dipakai dengan penyimpanan lokal di browser. Catatan tamu terkait dengan browser dan alamat yang dipakai saat mencatat.
 
-## Cloudflare Workers
+Untuk mencoba alur pertama, isi nominal dan kategori, pilih dompet jika ingin saldonya ikut diperbarui, lalu simpan. Buka **Laporan** untuk melihat hasilnya atau **Ekspor Excel** untuk mengunduh data.
 
-Jalankan `npm run preview:workers` untuk membuat build dan membukanya melalui Wrangler di [http://127.0.0.1:8787](http://127.0.0.1:8787). `wrangler.jsonc` menyajikan `dist/` sebagai Workers Static Assets. Cloudflare menyajikan halaman tanpa akhiran `.html` dan mengarahkan tautan lama ke URL baru.
+## Supabase dan login Google
 
-Gunakan `npm run deploy:workers -- --dry-run` untuk memeriksa paket deploy. Untuk memublikasikan build, pilih akun Cloudflare yang sesuai di Wrangler, lalu jalankan `npm run deploy:workers`. Jika login Google dipakai, setel kedua variabel Supabase di lingkungan build.
+Konfigurasi ini diperlukan untuk memakai akun Google dan menyimpan data akun. Supabase menyimpan transaksi dan dompet di PostgreSQL. Kebijakan Row Level Security membatasi akses ke data akun yang masuk, dan view `wallet_balances` menghitung saldo dari saldo awal dan transaksi terkait.
 
-Aplikasi produksi tersedia di [saldoskop.aguss.id](https://saldoskop.aguss.id/). Untuk deploy dari fork, sesuaikan nama Worker dan domain pada `wrangler.jsonc` dengan akun Cloudflare yang dipakai.
+### Siapkan database
 
-## Supabase
+Untuk proyek Supabase hosted, pasang [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started), buat proyek, lalu jalankan migrasi yang ada di [`supabase/migrations/`](supabase/migrations/).
 
-Migrasi di `supabase/migrations/` menyiapkan tabel dompet, transaksi, dan view saldo. RLS membatasi akses ke data milik akun yang masuk. View saldo menjumlahkan pemasukan dan pengeluaran sejak tanggal saldo awal. Untuk menguji migrasi lewat Supabase lokal, pasang [Supabase CLI dan Docker](https://supabase.com/docs/guides/local-development/cli/getting-started), lalu jalankan `supabase start` dari folder proyek.
+```sh
+supabase login
+supabase link --project-ref YOUR_PROJECT_REF
+supabase db push
+```
 
-Transaksi dan dompet pengguna yang masuk disimpan di Supabase. Perhitungan saldo akun berasal dari view `wallet_balances`. Mode tamu memakai penyimpanan browser. Dompet tamu yang baru dibuat dihitung dari saldo awal dan transaksi, sementara dompet lama dengan saldo manual masih bisa diedit dari Daftar Dompet.
+Untuk mencoba database lokal dengan Docker, jalankan `supabase start`. Pengaturannya ada di [`supabase/config.toml`](supabase/config.toml). [Panduan migrasi Supabase](https://supabase.com/docs/guides/deployment/managing-environments).
 
-### Login Google
+### Isi variabel aplikasi
 
-1. Salin `.env.example` ke `.env`, lalu isi `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` dari proyek Supabase yang digunakan. Mode tamu juga bisa berjalan tanpa kedua variabel tersebut.
-2. Buat OAuth client bertipe Web di Google Auth Platform. Masukkan domain aplikasi sebagai JavaScript origin dan callback yang ditampilkan Supabase sebagai **Authorized redirect URI**.
-3. Aktifkan provider Google di Supabase Auth. Simpan Google Client ID serta Client Secret di dashboard Supabase.
-4. Tambahkan callback Saldoskop ke **Redirect URLs** di Supabase Auth. Gunakan `http://127.0.0.1:4173/sign-in` untuk Vite, `http://127.0.0.1:8787/sign-in` untuk Wrangler, dan `https://saldoskop.aguss.id/sign-in` untuk produksi. Gunakan domain sendiri untuk deploy dari fork.
+```sh
+cp .env.example .env.local
+```
 
-Panduan resmi tersedia di [Google OAuth](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) dan [pengaturan redirect](https://supabase.com/docs/guides/auth/redirect-urls).
+Isi `.env.local` dengan URL proyek dan **publishable key** dari Supabase.
 
-Client Google untuk rilis ini berada dalam mode **Testing**. Akun yang masuk harus terdaftar di daftar pengguna uji Google Auth Platform.
+| Variabel | Isi |
+| --- | --- |
+| `SUPABASE_URL` | URL proyek Supabase, misalnya `https://YOUR_PROJECT_REF.supabase.co` |
+| `SUPABASE_PUBLISHABLE_KEY` | Publishable key yang berawalan `sb_publishable_` |
 
-## Gunakan aplikasi
+Vite membaca kedua nilai ini saat memulai server atau saat build. Mulai ulang server dev setelah mengubahnya. Simpan Google Client Secret di dashboard Supabase.
 
-1. Masuk dengan Google atau lanjut sebagai tamu, lalu gunakan tombol tambah di navigasi bawah.
-2. Catat nominal, kategori, dompet, dan tanggal. Transaksi muncul di Beranda dan Riwayat.
-3. Buka **Ekspor Excel** di Riwayat atau Laporan untuk mengunduh transaksi dan dompet dalam satu file `.xlsx` dengan dua sheet.
+### Hubungkan Google OAuth
 
-Saldo dompet yang dihitung dari transaksi otomatis mengikuti perubahan pemasukan dan pengeluaran. Kursus dan paket Pro masih berupa demo template.
+1. Buat OAuth client bertipe **Web application** di Google Auth Platform.
+2. Masukkan origin aplikasi di **Authorized JavaScript origins**. Di **Authorized redirect URIs**, masukkan callback OAuth yang ditampilkan oleh provider Google di Supabase.
+3. Aktifkan Google di **Supabase → Authentication → Sign In / Providers**, lalu isi Client ID dan Client Secret.
+4. Di **Supabase → Authentication → URL Configuration**, atur **Site URL** ke domain aplikasi dan masukkan URL kembali ke halaman masuk ke **Redirect URLs**.
+
+| Lingkungan | URL kembali ke Saldoskop |
+| --- | --- |
+| Vite lokal | `http://127.0.0.1:4173/sign-in` |
+| Wrangler lokal | `http://127.0.0.1:8787/sign-in` |
+| Produksi | `https://saldoskop.aguss.id/sign-in` |
+
+Gunakan domain sendiri untuk fork. Login Google pada demo publik tersedia untuk akun penguji yang terdaftar. [Panduan Google OAuth](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) · [Panduan pengaturan redirect Supabase](https://supabase.com/docs/guides/auth/redirect-urls).
+
+## Build dan deploy
+
+| Perintah | Kegunaan |
+| --- | --- |
+| `npm run dev` | Jalankan Vite di port `4173`. |
+| `npm run typecheck` | Periksa tipe TypeScript. |
+| `npm run build` | Periksa tipe dan hasilkan aset produksi di `dist/`. |
+| `npm run preview:workers` | Build lalu jalankan preview Cloudflare di port `8787`. Aliasnya `npm run preview`. |
+| `npm run deploy:workers -- --dry-run` | Periksa build dan paket deploy. |
+| `npm run deploy:workers` | Build dan publikasikan aset ke Cloudflare Workers. |
+
+Untuk deploy dari fork, sesuaikan nama Worker dan `routes` di [`wrangler.jsonc`](wrangler.jsonc) dengan akun Cloudflare dan domain yang kamu gunakan. Kamu bisa memakai URL Workers bawaan dengan menghapus route domain kustom dan mempertahankan `workers_dev: true`. Sediakan variabel Supabase di lingkungan build jika login Google dipakai. [Panduan Custom Domains Cloudflare](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
+
+```sh
+npx wrangler login
+npm run deploy:workers -- --dry-run
+npm run deploy:workers
+```
+
+## Struktur proyek
+
+Tampilan aplikasi ditulis sebagai HTML multi-halaman dan Tailwind CSS. JavaScript menangani interaksi seperti kalender, kalkulator, dan dropdown. TypeScript digunakan pada konfigurasi Vite, autentikasi, dan akses data. Browser menerima HTML, CSS, dan JavaScript hasil build.
+
+| Lokasi | Isi |
+| --- | --- |
+| [`src/`](src/) | Landing page, halaman masuk, beranda, transaksi, dompet, dan profil. |
+| [`src/js/`](src/js/) | Logika UI, autentikasi, penyimpanan, dan ekspor Excel. |
+| [`src/assets/images/`](src/assets/images/) | Ikon, logo, maskot, dan screenshot. |
+| [`src/prototypes/`](src/prototypes/) | Prototipe UI untuk alur transaksi. |
+| [`supabase/migrations/`](supabase/migrations/) | Skema database, kebijakan akses, dan view saldo. |
+| [`vite.config.ts`](vite.config.ts) | Build multi-halaman dan pengalihan URL lama. |
+| [`wrangler.jsonc`](wrangler.jsonc) | Konfigurasi Workers Static Assets dan domain produksi. |
+
+URL publik memakai rute seperti `/home`, `/transactions/new`, `/wallets`, dan `/reports`. Sebagai contoh, `/transactions/new` disajikan dari [`src/transactions/new.html`](src/transactions/new.html).
+
+## Kontribusi
+
+Fork repo dan buat branch dari `main`. Setelah mengubah kode, jalankan `npm run build` dan coba alur yang terdampak secara lokal. Sertakan ringkasan perubahan serta langkah pengujian di pull request.
+
+## Kredit
+
+Saldoskop berangkat dari template Uang Money Tracker oleh BuildWithAngga. [Halaman template](https://buildwithangga.com/kelas/source-code-html-tailwind-css-figma-web-uang-money-tracker).
