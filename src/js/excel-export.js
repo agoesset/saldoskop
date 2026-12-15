@@ -1,5 +1,5 @@
 import { localDate } from "./calendar.js";
-import { categoryLabels } from "./record-categories.js";
+import { categoryLabels, transactionTypeLabels } from "./record-categories.js";
 import { readTransactions } from "./transaction-store.ts";
 import { readWallets, walletReferenceName } from "./wallet-store.ts";
 import writeXlsxFile from "write-excel-file/browser";
@@ -29,14 +29,15 @@ export async function exportExcel(filteredRecords) {
     const records = filteredRecords ?? readTransactions();
     const wallets = readWallets();
     const walletNames = new Map(wallets.map(({ id, name }) => [id, name]));
-    const referencedWallets = new Set(records.map(({ walletId }) => walletId));
+    const referencedWallets = new Set(records.flatMap(({ walletId, destinationWalletId }) => [walletId, destinationWalletId]));
     const transactionRows = records.toSorted((left, right) => right.date.localeCompare(left.date)).map((record) => [
         date(record.date),
-        text(record.type === "income" ? "Pemasukan" : "Pengeluaran"),
+        text(transactionTypeLabels[record.type]),
         text(categoryLabels[record.category] ?? record.category),
         text(record.walletId ? walletReferenceName(record.walletId, walletNames) : ""),
         text(record.note),
         amount(record.amount),
+        text(record.destinationWalletId ? walletReferenceName(record.destinationWalletId, walletNames) : ""),
     ]);
     const includedWallets = filteredRecords ? wallets.filter(({ id }) => referencedWallets.has(id)) : wallets;
     const walletRows = includedWallets.map((wallet) => [text(wallet.name), text(wallet.owner), amount(wallet.balance)]);
@@ -44,8 +45,8 @@ export async function exportExcel(filteredRecords) {
         {
             sheet: "Transaksi",
             stickyRowsCount: 1,
-            columns: [15, 17, 21, 23, 46, 19].map((width) => ({ width })),
-            data: [header(["Tanggal", "Jenis", "Kategori", "Dompet", "Catatan", "Nominal (Rp)"]), ...transactionRows],
+            columns: [15, 17, 21, 23, 46, 19, 23].map((width) => ({ width })),
+            data: [header(["Tanggal", "Jenis", "Kategori", "Dompet", "Catatan", "Nominal (Rp)", "Dompet tujuan"]), ...transactionRows],
         },
         {
             sheet: "Dompet",

@@ -21,6 +21,11 @@ type TransactionRow = {
     created_at: string;
 };
 
+type WalletTransferRow = Pick<TransactionRow, "id" | "user_id" | "transaction_date" | "note" | "amount" | "created_at"> & {
+    from_wallet_id: string;
+    to_wallet_id: string;
+};
+
 type InsertWithDefaults<Row, RequiredKeys extends keyof Row> =
     Pick<Row, RequiredKeys> & Partial<Omit<Row, RequiredKeys>>;
 
@@ -40,6 +45,24 @@ export type Database = {
                 Relationships: [{
                     foreignKeyName: "transactions_user_id_wallet_id_fkey";
                     columns: ["user_id", "wallet_id"];
+                    isOneToOne: false;
+                    referencedRelation: "wallets";
+                    referencedColumns: ["user_id", "id"];
+                }];
+            };
+            wallet_transfers: {
+                Row: WalletTransferRow;
+                Insert: InsertWithDefaults<WalletTransferRow, "from_wallet_id" | "to_wallet_id" | "transaction_date" | "amount">;
+                Update: Partial<WalletTransferRow>;
+                Relationships: [{
+                    foreignKeyName: "wallet_transfers_user_id_from_wallet_id_fkey";
+                    columns: ["user_id", "from_wallet_id"];
+                    isOneToOne: false;
+                    referencedRelation: "wallets";
+                    referencedColumns: ["user_id", "id"];
+                }, {
+                    foreignKeyName: "wallet_transfers_user_id_to_wallet_id_fkey";
+                    columns: ["user_id", "to_wallet_id"];
                     isOneToOne: false;
                     referencedRelation: "wallets";
                     referencedColumns: ["user_id", "id"];

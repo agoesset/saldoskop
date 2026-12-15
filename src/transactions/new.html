@@ -28,6 +28,7 @@
                     <legend class="sr-only">Jenis transaksi</legend>
                     <label><input class="sr-only" type="radio" name="type" value="expense" checked> Pengeluaran</label>
                     <label><input class="sr-only" type="radio" name="type" value="income"> Pemasukan</label>
+                    <label><input class="sr-only" type="radio" name="type" value="transfer"> Transfer</label>
                 </fieldset>
                 <section class="money-amount-panel" aria-label="Nominal">
                     <output id="calculation" for="amount" aria-hidden="true"></output>
@@ -51,6 +52,16 @@
                         <p id="category-error" role="alert" hidden></p>
                         <button type="button" id="entry-wallet" class="record-control" aria-describedby="entry-wallet-help">Tanpa dompet</button>
                         <p id="entry-wallet-help" hidden>Transaksi bisa disimpan tanpa dompet. Tambahkan dompet dari menu Dompet kapan saja.</p>
+                    </div>
+                    <div id="entry-transfer-fields" class="transfer-fields" hidden>
+                        <label for="transfer-from">Dompet asal
+                            <select id="transfer-from" class="record-control" aria-required="true" aria-describedby="transfer-help transfer-error" disabled></select>
+                        </label>
+                        <label for="transfer-to">Dompet tujuan
+                            <select id="transfer-to" class="record-control" aria-required="true" aria-describedby="transfer-help transfer-error" disabled></select>
+                        </label>
+                        <p id="transfer-help" hidden>Buat minimal dua dompet di menu Dompet untuk mencatat transfer.</p>
+                        <p id="transfer-error" role="alert" hidden></p>
                     </div>
                     <div class="entry-date-controls">
                         <button type="button" class="calendar-trigger" id="entry-date">

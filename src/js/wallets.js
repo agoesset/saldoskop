@@ -1,4 +1,4 @@
-import { readWallets, walletStorageKey, saveWallet, deleteWallet } from "./wallet-store.ts";
+import { readWallets, walletStorageKey, saveWallet, deleteWallet, WalletHasTransfersError } from "./wallet-store.ts";
 import { user } from "./auth.ts";
 import { transactionStorageKey } from "./transaction-store.ts";
 
@@ -94,9 +94,9 @@ function initWalletForm(form) {
         return;
     }
     walletName.value = original?.name ?? "";
-    balance.value = original?.openingBalance ?? original?.balance ?? 0;
+    balance.value = original?.startingBalance ?? 0;
     accountName.value = original?.owner ?? "";
-    if (user || !original || original.openingBalance !== undefined) {
+    if (user || !original || original.openingBalance !== undefined || original.startingBalance !== original.balance) {
         form.querySelector('label[for="BalanceInput"]').textContent = "Saldo awal";
     }
     const submit = form.querySelector('button[type="submit"]');
@@ -121,8 +121,10 @@ function initWalletForm(form) {
             try {
                 await deleteWallet(id);
                 location.replace("/wallets?deleted=1");
-            } catch {
-                removeError.textContent = "Dompet belum dihapus. Coba lagi.";
+            } catch (error) {
+                removeError.textContent = error instanceof WalletHasTransfersError
+                    ? "Dompet ini masih dipakai dalam transfer. Ubah atau hapus transfernya di Riwayat terlebih dulu."
+                    : "Dompet belum dihapus. Coba lagi.";
                 removeError.hidden = false;
                 confirm.disabled = false;
                 cancel.disabled = false;
@@ -147,7 +149,7 @@ function initWalletForm(form) {
 
     function renderPreview() {
         const wallet = draft();
-        const starting = original?.openingBalance ?? original?.balance ?? 0;
+        const starting = original?.startingBalance ?? 0;
         const movements = (original?.balance ?? 0) - starting;
         const total = wallet.balance === null ? null : wallet.balance + movements;
         const card = walletCard({ ...wallet, balance: total, name: wallet.name || "Nama dompet" }, false);

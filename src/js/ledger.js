@@ -1,4 +1,4 @@
-import { recordCategories, categoryLabels as labels } from "./record-categories.js";
+import { recordCategories, categoryLabels as labels, transactionTypeLabels as typeLabels } from "./record-categories.js";
 import { attachCalendar, formatCalendarValue as formatDate, localDate, shiftCalendarMonth } from "./calendar.js";
 import { attachDropdown } from "./dropdown.js";
 import { readWallets, walletReferenceName, walletStorageKey } from "./wallet-store.ts";
@@ -10,7 +10,6 @@ import "./navigation.js";
 const currency = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
 const digitsFormat = new Intl.NumberFormat("id-ID");
 const compactMoney = new Intl.NumberFormat("id-ID", { notation: "compact", maximumFractionDigits: 1 });
-const typeLabels = { expense: "Pengeluaran", income: "Pemasukan" };
 const params = new URLSearchParams(location.search);
 const recordId = params.get("id");
 
@@ -33,7 +32,7 @@ function element(tag, text, className) {
 function categoryOptions(type) {
     const options = type === "all"
         ? [...recordCategories.expense, ...recordCategories.income]
-        : recordCategories[type];
+        : recordCategories[type] ?? [];
     return options.map(([value, icon]) => ({ value, label: labels[value], icon: `/assets/images/icons/${icon}` }));
 }
 
@@ -51,6 +50,13 @@ function walletNameIndex() {
 
 function transactionWalletName(record, names) {
     return record.walletId ? walletReferenceName(record.walletId, names) : "";
+}
+
+function walletRoute(record, names) {
+    const source = transactionWalletName(record, names);
+    return record.type === "transfer"
+        ? `${source} → ${walletReferenceName(record.destinationWalletId, names)}`
+        : source;
 }
 
 function recordUrl(page, record, { type = "all", category = "", from = "", week = "", month = "" } = {}) {
@@ -90,17 +96,21 @@ function recordRow(record, context, walletNames) {
     const row = element("a", undefined, "record-row");
     row.href = recordUrl("transactions/detail", record, context);
     const icon = element("img", undefined, "record-icon");
-    const category = recordCategories[record.type].find(([name]) => name === record.category);
-    icon.src = `/assets/images/icons/${category?.[1] ?? "note-white.svg"}`;
+    const transfer = record.type === "transfer";
+    const category = recordCategories[record.type]?.find(([name]) => name === record.category);
+    icon.src = `/assets/images/icons/${transfer ? "cards-white.svg" : category?.[1] ?? "note-white.svg"}`;
     icon.alt = "";
     const identity = element("div");
-    const metadata = [labels[record.category], transactionWalletName(record, walletNames), formatDate(record.date)];
+    const label = transfer ? typeLabels.transfer : labels[record.category];
+    const metadata = [label, walletRoute(record, walletNames), formatDate(record.date)];
     identity.append(
-        element("strong", record.note || labels[record.category]),
+        element("strong", record.note || label),
         element("span", metadata.filter(Boolean).join(" · "), "record-meta"),
     );
     const positive = record.type === "income";
-    row.append(icon, identity, element("strong", `${positive ? "+" : "−"}${currency.format(record.amount)}`, positive ? "text-uang-green" : "record-expense"));
+    const sign = transfer ? "" : positive ? "+" : "−";
+    row.append(icon, identity, element("strong", sign + currency.format(record.amount),
+        transfer ? "" : positive ? "text-uang-green" : "record-expense"));
     return row;
 }
 
@@ -125,7 +135,7 @@ function renderHome(list) {
     }
     const totals = { income: 0, expense: 0 };
     entries.forEach((entry) => {
-        if (entry.date >= start && entry.date <= today) totals[entry.type] += entry.amount;
+        if (entry.type !== "transfer" && entry.date >= start && entry.date <= today) totals[entry.type] += entry.amount;
     });
     document.querySelector("#home-income").textContent = currency.format(totals.income);
     document.querySelector("#home-expense").textContent = currency.format(totals.expense);
@@ -165,17 +175,18 @@ function initHistory() {
     const requestedMonth = params.get("month") ?? "";
     const requestedType = params.get("type");
     const searchKey = "uang.history.search";
-    if (!reportView && params.get("from") !== "report") {
+    if (!reportView && !["report", "transfer"].includes(params.get("from"))) {
         try { search.value = sessionStorage.getItem(searchKey) ?? ""; } catch { /* Search still works without storage. */ }
     }
     let week = recordContext().week;
     let previousMonth;
     const typeOptions = Object.entries(typeLabels).map(([value, label]) => ({ value, label }));
+    const allowedTypes = reportView ? typeOptions.filter(({ value }) => value !== "transfer") : typeOptions;
     const defaultType = reportView ? "expense" : "all";
     const type = attachDropdown(typeTrigger, {
         label: "Jenis transaksi",
-        options: reportView ? typeOptions : [{ value: "all", label: "Semua jenis" }, ...typeOptions],
-        value: Object.hasOwn(typeLabels, requestedType) ? requestedType : defaultType,
+        options: reportView ? allowedTypes : [{ value: "all", label: "Semua jenis" }, ...allowedTypes],
+        value: allowedTypes.some(({ value }) => value === requestedType) ? requestedType : defaultType,
         onSelect: () => {
             if (!reportView) refreshCategories();
             render();
@@ -200,6 +211,8 @@ function initHistory() {
     }
 
     function refreshCategories(value = category.value) {
+        categoryTrigger.hidden = type.value === "transfer";
+        typeTrigger.classList.toggle("record-control-full", categoryTrigger.hidden);
         category.setOptions([{ value: "", label: "Semua kategori" }, ...categoryOptions(type.value)], value);
     }
 
@@ -211,7 +224,7 @@ function initHistory() {
         const current = historyUrl(month.value, type.value, category.value, reportView, week);
         if (location.href !== new URL(current, location.href).href) history.replaceState(null, "", current);
         historyLink.href = historyUrl(month.value, type.value, category.value, false, week);
-        reportLink.href = historyUrl(month.value, type.value, "", true, week);
+        reportLink.href = historyUrl(month.value, type.value === "transfer" ? "expense" : type.value, "", true, week);
         const addParams = new URLSearchParams({ return: reportView ? "report" : "history", month: month.value, type: type.value });
         if (category.value) addParams.set("category", category.value);
         if (week) addParams.set("week", week);
@@ -251,7 +264,7 @@ function initHistory() {
             ? query.replace(/\D/g, "")
             : "";
         const visible = periodItems.filter((record) => (!category.value || record.category === category.value)
-            && (`${labels[record.category]} ${record.note} ${record.amount} ${transactionWalletName(record, walletNames)}`
+            && (`${labels[record.category] ?? typeLabels[record.type]} ${record.note} ${record.amount} ${walletRoute(record, walletNames)}`
                 .toLocaleLowerCase("id-ID").includes(query)
                 || (amountQuery && String(record.amount).includes(amountQuery))));
         setExportSelection(visible);
@@ -447,6 +460,13 @@ function initEntry(form) {
     const categoryTrigger = document.querySelector("#entry-category");
     const categoryError = document.querySelector("#category-error");
     const walletHelp = document.querySelector("#entry-wallet-help");
+    const regularFields = document.querySelector("#entry-regular-fields");
+    const transferFields = document.querySelector("#entry-transfer-fields");
+    const transferFrom = document.querySelector("#transfer-from");
+    const transferTo = document.querySelector("#transfer-to");
+    const transferHelp = document.querySelector("#transfer-help");
+    const transferError = document.querySelector("#transfer-error");
+    const typePicker = form.querySelector(".entry-type");
     const { amount, note } = form.elements;
     const editing = recordId ? readRecords().find((record) => record.id === recordId) : undefined;
     const editingId = editing?.id;
@@ -457,10 +477,11 @@ function initEntry(form) {
     const reportView = from === "report" || params.get("view") === "report";
     const destination = backToHistory
         ? historyUrl(originMonth, context.type, context.category, reportView, context.week)
-        : "/home";
+        : from === "wallets" ? "/wallets" : "/home";
     const counterCells = new Map();
     let operands = [];
     let pending = false;
+    let newTransferId;
     const submit = form.querySelector('button[type="submit"]');
 
     const back = document.querySelector("#entry-back");
@@ -475,7 +496,8 @@ function initEntry(form) {
         return;
     }
 
-    if (editing) document.querySelector("#entry-title").textContent = "Edit transaksi";
+    if (editing?.type === "transfer") typePicker.hidden = true;
+    else if (editing) typePicker.querySelector('input[value="transfer"]').closest("label").hidden = true;
     const inOriginMonth = backToHistory && /^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(originMonth);
     const date = attachCalendar(document.querySelector("#entry-date"), {
         value: editing?.date ?? (inOriginMonth && !localDate().startsWith(originMonth) ? `${originMonth}-01` : localDate()),
@@ -494,14 +516,18 @@ function initEntry(form) {
         },
     });
     const wallet = attachDropdown(document.querySelector("#entry-wallet"), { label: "Dompet / Sumber dana", placeholder: "Tanpa dompet" });
-    refreshWallets(editing?.walletId ?? "");
-    renderQuickCategories();
+    refreshWallets(editing?.type !== "transfer" ? editing?.walletId ?? "" : "",
+        editing?.type === "transfer" ? editing.walletId : "", editing?.destinationWalletId ?? "");
+    updateEntryType();
     amount.value = editing?.amount ?? "";
     updateDateShortcut();
     note.value = editing?.note ?? "";
     counterDigits.replaceChildren();
     updateCalculation();
-    const draftState = () => JSON.stringify([form.elements.type.value, amount.value, category.value, wallet.value, date.value, note.value, operands]);
+    const draftState = () => JSON.stringify([
+        form.elements.type.value, amount.value, category.value, wallet.value,
+        transferFrom.value, transferTo.value, date.value, note.value, operands,
+    ]);
     const initialDraft = draftState();
     const discardDialog = document.querySelector("#discard-entry-dialog");
     back.addEventListener("click", (event) => {
@@ -512,7 +538,7 @@ function initEntry(form) {
     document.querySelector("#keep-entry").addEventListener("click", () => discardDialog.close());
     document.querySelector("#discard-entry").addEventListener("click", () => { location.href = back.href; });
 
-    function refreshWallets(selected = wallet.value) {
+    function refreshWallets(selected = wallet.value, source = transferFrom.value, target = transferTo.value) {
         const wallets = availableWallets();
         const names = new Map(wallets.map(({ id, name }) => [id, name]));
         const options = wallets.map(({ id, name }) => ({
@@ -520,12 +546,48 @@ function initEntry(form) {
             label: name,
             icon: "/assets/images/icons/cards-white.svg",
         }));
+        transferFrom.replaceChildren(new Option("Pilih dompet asal", ""), ...wallets.map(({ name, id }) => new Option(name, id)));
+        transferTo.replaceChildren(new Option("Pilih dompet tujuan", ""), ...wallets.map(({ name, id }) => new Option(name, id)));
+        transferFrom.value = names.has(source) ? source : "";
+        transferTo.value = names.has(target) ? target : "";
+        transferHelp.hidden = wallets.length >= 2;
         // A legacy wallet reference may stay on its original transaction.
-        if (editing?.walletId && !names.has(editing.walletId)) {
+        if (editing?.walletId && editing.type !== "transfer" && !names.has(editing.walletId)) {
             options.push({ value: editing.walletId, label: walletReferenceName(editing.walletId, names) });
         }
         wallet.setOptions([{ value: "", label: "Tanpa dompet" }, ...options], selected);
         walletHelp.hidden = wallets.length > 0;
+        updateTransferControls();
+    }
+
+    function updateTransferControls() {
+        const transfer = form.elements.type.value === "transfer";
+        const missingWallets = !transferHelp.hidden;
+        transferFrom.disabled = transferTo.disabled = !transfer || missingWallets;
+        submit.disabled = pending || (transfer && missingWallets);
+    }
+
+    function updateEntryType() {
+        const transfer = form.elements.type.value === "transfer";
+        regularFields.hidden = transfer;
+        transferFields.hidden = !transfer;
+        const title = `${editing ? "Edit" : "Tambah"} ${transfer ? "transfer" : "transaksi"}`;
+        document.querySelector("#entry-title").textContent = title;
+        document.title = `Saldoskop - ${title}`;
+        submit.textContent = transfer ? "Simpan transfer" : "Simpan transaksi";
+        if (!transfer) renderQuickCategories();
+        updateTransferControls();
+    }
+
+    function showTransferError(message = "", field) {
+        transferError.textContent = message;
+        transferError.hidden = !message;
+        transferFrom.removeAttribute("aria-invalid");
+        transferTo.removeAttribute("aria-invalid");
+        if (field) {
+            field.setAttribute("aria-invalid", "true");
+            field.focus();
+        }
     }
 
     function renderQuickCategories() {
@@ -674,7 +736,7 @@ function initEntry(form) {
 
     async function saveEntry(event) {
         event.preventDefault();
-        if (pending) return;
+        if (pending || submit.disabled) return;
         formError.hidden = true;
         if (!calculateAmount()) {
             amount.focus();
@@ -686,7 +748,16 @@ function initEntry(form) {
             amount.focus();
             return;
         }
-        if (!category.value) {
+        const transfer = form.elements.type.value === "transfer";
+        if (transfer && (!transferFrom.value || !transferTo.value)) {
+            showTransferError("Pilih dompet asal dan dompet tujuan.", transferFrom.value ? transferTo : transferFrom);
+            return;
+        }
+        if (transfer && transferFrom.value === transferTo.value) {
+            showTransferError("Dompet tujuan harus berbeda dari dompet asal.", transferTo);
+            return;
+        }
+        if (!transfer && !category.value) {
             showCategoryError(true);
             categoryTrigger.focus();
             return;
@@ -703,16 +774,24 @@ function initEntry(form) {
                 return;
             }
             const record = {
-                id: original?.id ?? crypto.randomUUID(),
+                id: original?.id ?? (transfer ? (newTransferId ??= crypto.randomUUID()) : crypto.randomUUID()),
                 type: form.elements.type.value,
-                category: category.value,
-                walletId: wallet.value || null,
+                category: transfer ? "" : category.value,
+                walletId: transfer ? transferFrom.value : wallet.value || null,
+                ...(transfer ? { destinationWalletId: transferTo.value } : {}),
                 date: date.value,
                 note: note.value.trim(),
                 amount: value,
                 createdAt: original?.createdAt ?? Date.now(),
             };
-            if (record.walletId && (user || record.walletId !== original?.walletId)
+            if (transfer) {
+                const ids = new Set(readWallets().map(({ id }) => id));
+                if (!ids.has(record.walletId) || !ids.has(record.destinationWalletId)) {
+                    refreshWallets();
+                    showTransferError("Dompet sudah tidak tersedia. Pilih kembali dompet yang akan dipakai.");
+                    return;
+                }
+            } else if (record.walletId && (user || record.walletId !== original?.walletId)
                 && !readWallets().some(({ id }) => id === record.walletId)) {
                 formError.textContent = "Dompet tidak tersedia. Pilih dompet lain atau lanjut tanpa dompet.";
                 formError.hidden = false;
@@ -721,21 +800,26 @@ function initEntry(form) {
             await saveTransaction(record, Boolean(original));
             location.href = original
                 ? recordUrl("transactions/detail", record, context)
-                : destination;
+                : transfer && backToHistory
+                    ? `${historyUrl(record.date.slice(0, 7), "transfer")}&from=transfer`
+                    : destination;
         } catch {
-            formError.textContent = "Transaksi belum tersimpan. Coba lagi.";
+            formError.textContent = transfer ? "Transfer belum tersimpan. Coba lagi." : "Transaksi belum tersimpan. Coba lagi.";
             formError.hidden = false;
         } finally {
             pending = false;
-            submit.disabled = false;
+            updateTransferControls();
         }
     }
 
-    form.querySelector(".entry-type").addEventListener("change", () => {
+    typePicker.addEventListener("change", () => {
         category.setOptions(categoryOptions(form.elements.type.value), "");
         showCategoryError(false);
-        renderQuickCategories();
+        showTransferError();
+        formError.hidden = true;
+        updateEntryType();
     });
+    transferFields.addEventListener("change", () => showTransferError());
     quickCategories.addEventListener("click", (event) => {
         const selected = event.target.closest("[data-category]")?.dataset.category;
         if (!selected) return;
@@ -765,7 +849,6 @@ function initEntry(form) {
         handleKey(key);
     });
     form.addEventListener("submit", saveEntry);
-    submit.disabled = false;
     form.inert = false;
     window.addEventListener("storage", (event) => {
         if (event.key === walletStorageKey || event.key === null) refreshWallets();
@@ -804,14 +887,16 @@ function renderDetail(details) {
         remove.hidden = true;
         return;
     }
+    const transfer = record?.type === "transfer";
     const walletNames = walletNameIndex();
     const label = record ? labels[record.category] : "";
     const fields = record ? {
-        name: record.note || label,
+        name: record.note || (transfer ? "—" : label),
         amount: currency.format(record.amount),
         type: typeLabels[record.type],
         category: label,
         wallet: transactionWalletName(record, walletNames) || "Tanpa dompet",
+        destinationWallet: transfer ? walletReferenceName(record.destinationWalletId, walletNames) : "",
         date: formatDate(record.date),
     } : legacy.fields;
     details.querySelectorAll("[data-field]").forEach((row) => {
@@ -822,6 +907,13 @@ function renderDetail(details) {
     if (legacy) {
         document.querySelector("#detail-back").href = legacy.back;
         return;
+    }
+    if (transfer) {
+        document.title = "Saldoskop - Detail transfer";
+        document.querySelector("#detail-title").textContent = "Detail transfer";
+        details.querySelector('[data-field="wallet"] h2').textContent = "Dompet asal";
+        remove.textContent = "Hapus transfer";
+        document.querySelector("#delete-record-title").textContent = "Hapus transfer ini?";
     }
     const context = recordContext();
     const month = context.month || record.date.slice(0, 7);
@@ -835,8 +927,10 @@ function renderDetail(details) {
     const cancel = document.querySelector("#cancel-delete-record");
     const confirm = document.querySelector("#confirm-delete-record");
     const error = document.querySelector("#delete-record-error");
-    document.querySelector("#delete-record-copy").textContent =
-        `“${fields.name}” sebesar ${fields.amount} akan dihapus dari Riwayat dan Laporan.`;
+    if (transfer) confirm.textContent = "Hapus transfer";
+    document.querySelector("#delete-record-copy").textContent = transfer
+        ? `Transfer ${fields.amount} dari ${fields.wallet} ke ${fields.destinationWallet} akan dihapus dan saldo kedua dompet dihitung ulang.`
+        : `“${fields.name}” sebesar ${fields.amount} akan dihapus dari Riwayat dan Laporan.`;
     remove.onclick = () => {
         error.hidden = true;
         dialog.showModal();
@@ -850,7 +944,7 @@ function renderDetail(details) {
             await deleteTransaction(record.id);
             location.replace(back);
         } catch {
-            error.textContent = "Transaksi belum dihapus. Coba lagi.";
+            error.textContent = transfer ? "Transfer belum dihapus. Coba lagi." : "Transaksi belum dihapus. Coba lagi.";
             error.hidden = false;
             confirm.disabled = false;
             cancel.disabled = false;

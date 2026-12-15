@@ -24,3 +24,5 @@ export const categoryLabels = {
     "Food & Dining": "Makan & minum", Transportation: "Transportasi", Shopping: "Belanja",
     Entertainment: "Hiburan", Housing: "Tempat tinggal", Business: "Bisnis",
 };
+
+export const transactionTypeLabels = { expense: "Pengeluaran", income: "Pemasukan", transfer: "Transfer" };

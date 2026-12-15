@@ -21,7 +21,7 @@
         <div class="money-shell">
             <header class="money-subpage-header">
                 <a id="detail-back" href="/transactions" class="money-icon-button" aria-label="Kembali"><img src="/assets/images/icons/arrow-left-white.svg" alt="" /></a>
-                <h1>Detail transaksi</h1>
+                <h1 id="detail-title">Detail transaksi</h1>
                 <a id="edit-record" class="money-text-link" hidden>Edit</a>
             </header>
             <main class="money-detail">
@@ -63,6 +63,14 @@
                         <div class="h-[45px] w-px bg-white/20"></div>
                         <div>
                             <h2 class="text-sm leading-[21px] text-white/50">Dompet</h2>
+                            <p class="font-semibold"></p>
+                        </div>
+                    </div>
+                    <div data-field="destinationWallet" class="list flex items-center gap-3 py-3 px-4 rounded-[20px] bg-white/10" hidden>
+                        <img src="/assets/images/icons/cards-white.svg" alt="" class="size-6 shrink-0" />
+                        <div class="h-[45px] w-px bg-white/20"></div>
+                        <div>
+                            <h2 class="text-sm leading-[21px] text-white/50">Dompet tujuan</h2>
                             <p class="font-semibold"></p>
                         </div>
                     </div>

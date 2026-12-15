@@ -1,24 +1,18 @@
 import { accountClient, accountStorageKey } from "./auth.ts";
 import { readCloudRows } from "./cloud-rows.ts";
 import { readTransactions } from "./transaction-store.ts";
-
-type Wallet = {
-    id: string;
-    name: string;
-    balance: number;
-    openingBalance?: number;
-    owner: string;
-    tone: "blue" | "yellow";
-    sample?: boolean;
-};
+import { guestWalletStorageKey, readGuestWallets, writeGuestLedger, type Wallet } from "./guest-ledger.ts";
 
 const client = accountClient;
-export const walletStorageKey = accountStorageKey("uang.wallets.v1");
+export const walletStorageKey = accountStorageKey(guestWalletStorageKey);
 const sampleWalletNames = new Map([
     ["contoh-bca", "BCA Solitaire"],
     ["contoh-amex", "Amex Platinum"],
 ]);
-let synced: Wallet[] | undefined;
+type WalletBalance = Wallet & { startingBalance: number };
+let synced: WalletBalance[] | undefined;
+
+export class WalletHasTransfersError extends Error {}
 
 if (client) {
     try {
@@ -35,6 +29,7 @@ if (client) {
             owner: wallet.owner_name,
             tone: wallet.tone,
             openingBalance: wallet.opening_balance,
+            startingBalance: wallet.opening_balance,
             balance: balances.get(wallet.id) ?? wallet.opening_balance,
         }));
     } catch {
@@ -42,23 +37,29 @@ if (client) {
     }
 }
 
-export function readWallets(): Wallet[] {
+export function readWallets(): WalletBalance[] {
     if (client) {
         if (!synced) throw new Error("Dompet akun gagal dimuat.");
         return synced;
     }
-    const stored: Wallet[] = JSON.parse(localStorage.getItem(walletStorageKey) ?? "[]");
-    if (!Array.isArray(stored)) throw new TypeError("Data dompet harus berupa daftar.");
-    const wallets = stored.filter((wallet) => !wallet.sample);
-    if (!wallets.some((wallet) => wallet.openingBalance !== undefined)) return wallets;
+    const wallets = readGuestWallets();
+    if (!wallets.length) return [];
+    const withOpeningBalance = new Set(wallets.filter((wallet) => wallet.openingBalance !== undefined).map(({ id }) => id));
     const movements = new Map<string, number>();
     for (const record of readTransactions()) {
         if (!record.walletId) continue;
-        const contribution = record.type === "income" ? record.amount : -record.amount;
-        movements.set(record.walletId, (movements.get(record.walletId) ?? 0) + contribution);
+        if (record.type === "transfer" || withOpeningBalance.has(record.walletId)) {
+            const contribution = record.type === "income" ? record.amount : -record.amount;
+            movements.set(record.walletId, (movements.get(record.walletId) ?? 0) + contribution);
+        }
+        if (record.type === "transfer" && record.destinationWalletId) {
+            const id = record.destinationWalletId;
+            movements.set(id, (movements.get(id) ?? 0) + record.amount);
+        }
     }
-    return wallets.map((wallet) => wallet.openingBalance === undefined ? wallet : {
-        ...wallet, balance: wallet.openingBalance + (movements.get(wallet.id) ?? 0),
+    return wallets.map((wallet) => {
+        const startingBalance = wallet.openingBalance ?? wallet.balance;
+        return { ...wallet, startingBalance, balance: startingBalance + (movements.get(wallet.id) ?? 0) };
     });
 }
 
@@ -68,7 +69,6 @@ export function walletReferenceName(id: string, names: ReadonlyMap<string, strin
 }
 
 export async function saveWallet(wallet: Wallet, editing: boolean) {
-    const latest = readWallets();
     if (client) {
         const payload = {
             name: wallet.name, owner_name: wallet.owner, tone: wallet.tone, opening_balance: wallet.balance,
@@ -80,20 +80,30 @@ export async function saveWallet(wallet: Wallet, editing: boolean) {
         if (error || !data) throw new Error(error?.message ?? "Dompet belum tersimpan.");
         return;
     }
-    if (editing && !latest.some(({ id }) => id === wallet.id)) throw new Error("Dompet ini sudah tidak tersedia.");
-    const original = latest.find((item) => item.id === wallet.id);
-    const saved = !editing || original?.openingBalance !== undefined ? { ...wallet, openingBalance: wallet.balance } : wallet;
-    const next = editing ? latest.map((item) => item.id === wallet.id ? saved : item) : [saved, ...latest];
-    localStorage.setItem(walletStorageKey, JSON.stringify(next));
+    await writeGuestLedger(() => {
+        const latest = readGuestWallets();
+        const original = latest.find((item) => item.id === wallet.id);
+        if (editing && !original) throw new Error("Dompet ini sudah tidak tersedia.");
+        const saved = !editing || original?.openingBalance !== undefined ? { ...wallet, openingBalance: wallet.balance } : wallet;
+        const next = editing ? latest.map((item) => item.id === wallet.id ? saved : item) : [saved, ...latest];
+        localStorage.setItem(walletStorageKey, JSON.stringify(next));
+    });
 }
 
 export async function deleteWallet(id: string) {
-    const latest = readWallets();
     if (client) {
         const { data, error } = await client.from("wallets").delete().eq("id", id).select("id").single();
+        if (error?.code === "23503") throw new WalletHasTransfersError();
         if (error || !data) throw new Error(error?.message ?? "Dompet belum dihapus.");
-        synced = latest.filter((wallet) => wallet.id !== data.id);
+        if (synced) synced = synced.filter((wallet) => wallet.id !== data.id);
         return;
     }
-    localStorage.setItem(walletStorageKey, JSON.stringify(latest.filter((wallet) => wallet.id !== id)));
+    await writeGuestLedger(() => {
+        if (readTransactions().some((record) => record.type === "transfer"
+            && (record.walletId === id || record.destinationWalletId === id))) {
+            throw new WalletHasTransfersError();
+        }
+        const latest = readGuestWallets();
+        localStorage.setItem(walletStorageKey, JSON.stringify(latest.filter((wallet) => wallet.id !== id)));
+    });
 }

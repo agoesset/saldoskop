@@ -274,6 +274,7 @@ html:has(.money-entry) { scroll-padding-bottom: calc(4.75rem + env(safe-area-ins
 }
 .entry-type,
 .money-view-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--money-border); border-radius: 0.9rem; background: var(--money-surface); }
+.entry-type:has(input[value="transfer"]):not(:has(label[hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .entry-type label,
 .money-view-tabs a { min-height: 2.75rem; padding: 0.35rem; display: grid; place-items: center; border-radius: 0.65rem; color: #d7d7d7; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
 .entry-type label:has(:checked),
@@ -338,6 +339,13 @@ button.record-control:hover { background: #373737; }
 .entry-actions button:disabled { opacity: 0.6; cursor: default; }
 
 .entry-fields { display: grid; gap: 0.4rem; min-width: 0; }
+.transfer-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.transfer-fields label { display: grid; gap: 0.25rem; min-width: 0; font-size: 0.8rem; }
+.transfer-fields select { width: 100%; }
+.transfer-fields select:disabled { opacity: 0.6; }
+.transfer-fields p { grid-column: 1 / -1; font-size: 0.76rem; }
+#transfer-help { color: var(--money-muted); }
+#transfer-error { color: #ff9a92; }
 .category-field { display: grid; grid-template-columns: minmax(7.25rem, 1fr) minmax(0, 1.7fr); gap: 0.45rem; align-items: center; }
 .money-entry .category-field { grid-template-columns: minmax(0, 1fr); }
 #entry-wallet-help { color: var(--money-muted); font-size: 0.76rem; }
