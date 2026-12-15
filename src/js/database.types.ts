@@ -26,12 +26,25 @@ type WalletTransferRow = Pick<TransactionRow, "id" | "user_id" | "transaction_da
     to_wallet_id: string;
 };
 
+type CategoryRow = Pick<TransactionRow, "user_id" | "type" | "created_at"> & {
+    id: string;
+    name: string;
+    icon: string;
+    archived: boolean;
+};
+
 type InsertWithDefaults<Row, RequiredKeys extends keyof Row> =
     Pick<Row, RequiredKeys> & Partial<Omit<Row, RequiredKeys>>;
 
 export type Database = {
     public: {
         Tables: {
+            categories: {
+                Row: CategoryRow;
+                Insert: InsertWithDefaults<CategoryRow, "id" | "type" | "name" | "icon">;
+                Update: Partial<Pick<CategoryRow, "name" | "icon" | "archived">>;
+                Relationships: [];
+            };
             wallets: {
                 Row: WalletRow;
                 Insert: InsertWithDefaults<WalletRow, "name">;

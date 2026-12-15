@@ -1,4 +1,5 @@
-import { recordCategories, categoryLabels as labels, transactionTypeLabels as typeLabels } from "./record-categories.js";
+import { categoryIconUrl, transactionTypeLabels as typeLabels } from "./record-categories.js";
+import { categoryStorageKey, readCategories, readCategoriesForDisplay } from "./category-store.ts";
 import { attachCalendar, formatCalendarValue as formatDate, localDate, shiftCalendarMonth } from "./calendar.js";
 import { attachDropdown } from "./dropdown.js";
 import { readWallets, walletReferenceName, walletStorageKey } from "./wallet-store.ts";
@@ -12,6 +13,7 @@ const digitsFormat = new Intl.NumberFormat("id-ID");
 const compactMoney = new Intl.NumberFormat("id-ID", { notation: "compact", maximumFractionDigits: 1 });
 const params = new URLSearchParams(location.search);
 const recordId = params.get("id");
+let categories = readCategoriesForDisplay();
 
 function readRecords() {
     try {
@@ -29,11 +31,16 @@ function element(tag, text, className) {
     return node;
 }
 
-function categoryOptions(type) {
-    const options = type === "all"
-        ? [...recordCategories.expense, ...recordCategories.income]
-        : recordCategories[type] ?? [];
-    return options.map(([value, icon]) => ({ value, label: labels[value], icon: `/assets/images/icons/${icon}` }));
+function categoryName(id) {
+    return categories.get(id)?.name ?? id;
+}
+
+function categoryOption(id, historical = false) {
+    return {
+        value: id,
+        label: categoryName(id) + (historical && categories.get(id)?.archived ? " (dihapus)" : ""),
+        icon: categoryIconUrl(categories.get(id)?.icon),
+    };
 }
 
 function availableWallets() {
@@ -97,11 +104,10 @@ function recordRow(record, context, walletNames) {
     row.href = recordUrl("transactions/detail", record, context);
     const icon = element("img", undefined, "record-icon");
     const transfer = record.type === "transfer";
-    const category = recordCategories[record.type]?.find(([name]) => name === record.category);
-    icon.src = `/assets/images/icons/${transfer ? "cards-white.svg" : category?.[1] ?? "note-white.svg"}`;
+    icon.src = categoryIconUrl(transfer ? "cards-white.svg" : categories.get(record.category)?.icon);
     icon.alt = "";
     const identity = element("div");
-    const label = transfer ? typeLabels.transfer : labels[record.category];
+    const label = transfer ? typeLabels.transfer : categoryName(record.category);
     const metadata = [label, walletRoute(record, walletNames), formatDate(record.date)];
     identity.append(
         element("strong", record.note || label),
@@ -213,7 +219,13 @@ function initHistory() {
     function refreshCategories(value = category.value) {
         categoryTrigger.hidden = type.value === "transfer";
         typeTrigger.classList.toggle("record-control-full", categoryTrigger.hidden);
-        category.setOptions([{ value: "", label: "Semua kategori" }, ...categoryOptions(type.value)], value);
+        const matches = (categoryType) => type.value === "all" || categoryType === type.value;
+        const ids = new Set([...categories.values()]
+            .filter((item) => !item.archived && matches(item.type)).map(({ id }) => id));
+        for (const record of readRecords()) {
+            if (record.category && matches(record.type)) ids.add(record.category);
+        }
+        category.setOptions([{ value: "", label: "Semua kategori" }, ...[...ids].map((id) => categoryOption(id, true))], value);
     }
 
     function render() {
@@ -264,7 +276,7 @@ function initHistory() {
             ? query.replace(/\D/g, "")
             : "";
         const visible = periodItems.filter((record) => (!category.value || record.category === category.value)
-            && (`${labels[record.category] ?? typeLabels[record.type]} ${record.note} ${record.amount} ${walletRoute(record, walletNames)}`
+            && (`${categoryName(record.category) || typeLabels[record.type]} ${record.note} ${record.amount} ${walletRoute(record, walletNames)}`
                 .toLocaleLowerCase("id-ID").includes(query)
                 || (amountQuery && String(record.amount).includes(amountQuery))));
         setExportSelection(visible);
@@ -325,9 +337,13 @@ function initHistory() {
         render();
         search.focus();
     });
-    window.addEventListener("storage", render);
+    function refreshHistory() {
+        if (!reportView) refreshCategories();
+        render();
+    }
+    window.addEventListener("storage", refreshHistory);
     window.addEventListener("pageshow", (event) => {
-        if (event.persisted) render();
+        if (event.persisted) refreshHistory();
     });
     render();
 }
@@ -358,10 +374,9 @@ function renderReport(items, visible, month, type, activity, week, lastDay, sele
     activity.append(element("h2", "Rincian per kategori", "report-category-title"));
     const subtotal = new Map();
     visible.forEach((record) => subtotal.set(record.category, (subtotal.get(record.category) ?? 0) + record.amount));
-    const ranked = [...recordCategories[type]]
-        .map(([id]) => [id, subtotal.get(id) ?? 0])
-        .filter(([, total]) => total > 0)
-        .sort(([, left], [, right]) => right - left);
+    const order = new Set([...categories.keys(), ...subtotal.keys()]);
+    const ranked = [...order].filter((id) => subtotal.has(id))
+        .map((id) => [id, subtotal.get(id)]).sort(([, left], [, right]) => right - left);
 
     ranked.forEach(([id, total]) => {
         const share = total / visibleSum * 100;
@@ -370,7 +385,7 @@ function renderReport(items, visible, month, type, activity, week, lastDay, sele
         const progress = element("progress");
         progress.max = 100;
         progress.value = share;
-        const name = labels[id];
+        const name = categoryName(id);
         progress.setAttribute("aria-label", `Persentase ${name}`);
         link.append(
             element("strong", name),
@@ -459,6 +474,7 @@ function initEntry(form) {
     const dateShortcut = document.querySelector("#entry-date-shortcut");
     const categoryTrigger = document.querySelector("#entry-category");
     const categoryError = document.querySelector("#category-error");
+    const categoryHelp = document.querySelector("#entry-category-help");
     const walletHelp = document.querySelector("#entry-wallet-help");
     const regularFields = document.querySelector("#entry-regular-fields");
     const transferFields = document.querySelector("#entry-transfer-fields");
@@ -481,6 +497,7 @@ function initEntry(form) {
     const counterCells = new Map();
     let operands = [];
     let pending = false;
+    let activeCategoryOptions = [];
     let newTransferId;
     const submit = form.querySelector('button[type="submit"]');
 
@@ -507,8 +524,6 @@ function initEntry(form) {
     const category = attachDropdown(categoryTrigger, {
         label: "Kategori transaksi",
         placeholder: "Pilih kategori",
-        options: categoryOptions(form.elements.type.value),
-        value: editing?.category ?? context.category,
         required: true,
         onSelect: () => {
             showCategoryError(false);
@@ -518,6 +533,7 @@ function initEntry(form) {
     const wallet = attachDropdown(document.querySelector("#entry-wallet"), { label: "Dompet / Sumber dana", placeholder: "Tanpa dompet" });
     refreshWallets(editing?.type !== "transfer" ? editing?.walletId ?? "" : "",
         editing?.type === "transfer" ? editing.walletId : "", editing?.destinationWalletId ?? "");
+    refreshEntryCategories(editing?.category ?? context.category);
     updateEntryType();
     amount.value = editing?.amount ?? "";
     updateDateShortcut();
@@ -590,22 +606,47 @@ function initEntry(form) {
         }
     }
 
+    function refreshEntryCategories(selected = category.value) {
+        const type = form.elements.type.value;
+        let message = "";
+        activeCategoryOptions = [];
+        if (type !== "transfer") {
+            try {
+                categories = readCategories();
+                activeCategoryOptions = [...categories.values()]
+                    .filter((item) => item.type === type && !item.archived).map(({ id }) => categoryOption(id));
+                const original = editing?.type === type ? editing.category : "";
+                const options = original && !activeCategoryOptions.some(({ value }) => value === original)
+                    ? [...activeCategoryOptions, categoryOption(original, true)] : activeCategoryOptions;
+                category.setOptions(options, selected);
+                if (!options.length) message = "Belum ada kategori untuk jenis transaksi ini.";
+            } catch {
+                category.setOptions([]);
+                message = "Kategori gagal dimuat.";
+            }
+        } else {
+            category.setOptions([]);
+        }
+        categoryHelp.querySelector("span").textContent = message;
+        categoryHelp.hidden = !message;
+    }
+
     function renderQuickCategories() {
-        const options = recordCategories[form.elements.type.value];
         const recent = readRecords().filter((record) => record.type === form.elements.type.value)
             .sort((left, right) => right.createdAt - left.createdAt)
             .map((record) => record.category);
-        const available = new Set(options.map(([name]) => name));
-        const names = [...new Set([category.value, ...recent, ...available])].filter((name) => available.has(name));
-        const buttons = names.slice(0, 4).map((name) => {
+        const available = new Map(activeCategoryOptions.map((option) => [option.value, option]));
+        const ids = [...new Set([category.value, ...recent, ...available.keys()])].filter((id) => available.has(id));
+        const buttons = ids.slice(0, 4).map((id) => {
+            const choice = available.get(id);
             const button = element("button");
             const icon = element("img");
-            icon.src = `/assets/images/icons/${options.find(([option]) => option === name)[1]}`;
+            icon.src = choice.icon;
             icon.alt = "";
-            button.append(icon, element("span", labels[name]));
+            button.append(icon, element("span", choice.label));
             button.type = "button";
-            button.dataset.category = name;
-            button.setAttribute("aria-pressed", String(category.value === name));
+            button.dataset.category = id;
+            button.setAttribute("aria-pressed", String(category.value === id));
             return button;
         });
         quickCategories.replaceChildren(...buttons);
@@ -757,10 +798,14 @@ function initEntry(form) {
             showTransferError("Dompet tujuan harus berbeda dari dompet asal.", transferTo);
             return;
         }
-        if (!transfer && !category.value) {
-            showCategoryError(true);
-            categoryTrigger.focus();
-            return;
+        if (!transfer) {
+            refreshEntryCategories();
+            if (!category.value) {
+                renderQuickCategories();
+                showCategoryError(categoryHelp.hidden);
+                (categoryHelp.hidden ? categoryTrigger : categoryHelp.querySelector("a")).focus();
+                return;
+            }
         }
 
         pending = true;
@@ -813,7 +858,7 @@ function initEntry(form) {
     }
 
     typePicker.addEventListener("change", () => {
-        category.setOptions(categoryOptions(form.elements.type.value), "");
+        refreshEntryCategories("");
         showCategoryError(false);
         showTransferError();
         formError.hidden = true;
@@ -852,9 +897,17 @@ function initEntry(form) {
     form.inert = false;
     window.addEventListener("storage", (event) => {
         if (event.key === walletStorageKey || event.key === null) refreshWallets();
+        if (event.key === categoryStorageKey || event.key === null) {
+            refreshEntryCategories();
+            if (form.elements.type.value !== "transfer") renderQuickCategories();
+        }
     });
     window.addEventListener("pageshow", (event) => {
-        if (event.persisted) refreshWallets();
+        if (event.persisted) {
+            refreshWallets();
+            refreshEntryCategories();
+            if (form.elements.type.value !== "transfer") renderQuickCategories();
+        }
     });
 }
 
@@ -862,7 +915,7 @@ function legacyDetail() {
     const name = params.get("name");
     const type = params.get("type") === "income" ? "income" : "expense";
     const category = params.get("category");
-    if (name === null || !recordCategories[type].some(([value]) => value === category)) return null;
+    if (name === null || categories.get(category)?.type !== type) return null;
     return {
         fields: {
             name,
@@ -889,7 +942,7 @@ function renderDetail(details) {
     }
     const transfer = record?.type === "transfer";
     const walletNames = walletNameIndex();
-    const label = record ? labels[record.category] : "";
+    const label = record ? categoryName(record.category) : "";
     const fields = record ? {
         name: record.note || (transfer ? "—" : label),
         amount: currency.format(record.amount),
@@ -904,6 +957,9 @@ function renderDetail(details) {
         row.hidden = !value;
         if (value) row.querySelector("p").textContent = value;
     });
+    if (record && !transfer) {
+        details.querySelector('[data-field="category"] img').src = categoryIconUrl(categories.get(record.category)?.icon);
+    }
     if (legacy) {
         document.querySelector("#detail-back").href = legacy.back;
         return;
@@ -955,6 +1011,12 @@ function renderDetail(details) {
 const form = document.querySelector("#entry-form");
 const recent = document.querySelector("#ListLatestRecords");
 const details = document.querySelector("#ListDetails");
+window.addEventListener("storage", (event) => {
+    if (event.key === categoryStorageKey || event.key === null) categories = readCategoriesForDisplay();
+});
+window.addEventListener("pageshow", (event) => {
+    if (event.persisted) categories = readCategoriesForDisplay();
+});
 if (form) {
     const current = new URL(location.href);
     const route = recordId ? "/transactions/edit" : "/transactions/new";
@@ -973,4 +1035,12 @@ if (recent) {
     });
 }
 if (document.querySelector("#history")) initHistory();
-if (details) renderDetail(details);
+if (details) {
+    renderDetail(details);
+    window.addEventListener("storage", (event) => {
+        if (event.key === categoryStorageKey || event.key === null) renderDetail(details);
+    });
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted) renderDetail(details);
+    });
+}

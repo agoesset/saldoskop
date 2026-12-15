@@ -20,7 +20,7 @@ Screenshot ini juga bisa digeser di [galeri landing page](https://saldoskop.agus
 
 - **Transaksi.** Tambah, edit, atau hapus pemasukan dan pengeluaran. Formulir mendukung kalkulator nominal, kalender, kategori, pilihan dompet, dan catatan.
 - **Dompet.** Pisahkan saldo rekening, uang tunai, dan e-wallet. Saldo dompet yang dihitung otomatis mengikuti transaksi yang terhubung dengan dompet tersebut.
-- **Riwayat dan kategori.** Cari transaksi berdasarkan catatan, kategori, atau nominal. Saring hasil berdasarkan bulan, jenis, kategori, dan minggu.
+- **Riwayat dan kategori.** Tambah kategori pemasukan atau pengeluaran, ubah nama dan ikon, atau hapus kategori dari pilihan transaksi baru. Cari dan saring transaksi berdasarkan bulan, jenis, kategori, atau minggu.
 - **Laporan.** Lihat grafik pemasukan atau pengeluaran per minggu dan rincian per kategori. Pilih batang atau kategori untuk menelusuri transaksi yang membentuk total.
 - **Ekspor Excel.** Unduh satu file `.xlsx` berisi lembar **Transaksi** dan **Dompet** dari Riwayat atau Laporan.
 - **Foto profil.** Pakai foto Google atau unggah foto sendiri dari Profil. Foto tamu disimpan di browser, sedangkan foto akun disimpan di Supabase Storage privat.
@@ -44,7 +44,7 @@ Untuk mencoba alur pertama, isi nominal dan kategori, pilih dompet jika ingin sa
 
 ## Supabase dan login Google
 
-Konfigurasi ini diperlukan untuk memakai akun Google dan menyimpan data akun. Supabase menyimpan transaksi dan dompet di PostgreSQL. Kebijakan Row Level Security membatasi akses ke catatan dan foto unggahan milik akun yang masuk, dan view `wallet_balances` menghitung saldo dari saldo awal dan transaksi terkait.
+Konfigurasi ini diperlukan untuk memakai akun Google dan menyimpan data akun. Supabase menyimpan transaksi, dompet, dan kategori di PostgreSQL. Kebijakan Row Level Security membatasi akses ke catatan dan foto unggahan milik akun yang masuk, dan view `wallet_balances` menghitung saldo dari saldo awal dan transaksi terkait.
 
 ### Siapkan database
 

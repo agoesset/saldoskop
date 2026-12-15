@@ -537,6 +537,61 @@ button.record-control { cursor: pointer; }
 .money-dialog p { margin-block: 0.45rem; font-size: 0.85rem; overflow-wrap: anywhere; }
 .money-dialog-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
 .money-dialog-actions button { flex: 1 1 8rem; }
+.category-group { display: grid; gap: 0.65rem; }
+.category-group header { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; }
+.category-add { color: var(--color-uang-yellow); cursor: pointer; }
+.category-add:hover { background: rgb(255 255 255 / 0.16); }
+.category-add:disabled { opacity: 0.55; cursor: default; }
+.category-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+.category-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    border-radius: 20px;
+    background: rgb(255 255 255 / 0.1);
+}
+.category-link {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 3.25rem;
+    height: 100%;
+    padding: 0.55rem 0.25rem 0.55rem 0.65rem;
+    border-radius: 20px 0.5rem 0.5rem 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.category-edit {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.85rem;
+    cursor: pointer;
+}
+.category-link:hover, .category-edit:hover { background: rgb(255 255 255 / 0.08); }
+.category-card :focus-visible { outline-offset: -2px; }
+.category-empty, #entry-category-help { color: var(--money-muted); font-size: 0.8rem; }
+.category-error { color: #ff9a92; font-size: 0.85rem; }
+.category-fields { display: grid; gap: 0.6rem; margin-top: 0.8rem; font-size: 0.85rem; }
+.category-fields > fieldset { min-width: 0; }
+.category-icons { display: grid; grid-template-columns: repeat(auto-fit, minmax(2.75rem, 1fr)); gap: 0.35rem; }
+.category-icons label {
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    border: 1px solid var(--money-border);
+    border-radius: 0.7rem;
+    background: rgb(255 255 255 / 0.05);
+    cursor: pointer;
+}
+.category-icons label:hover { border-color: #888; }
+.category-icons label:has(:checked) { border-color: var(--color-uang-yellow); background: #4a3916; }
+.category-icons label:has(:focus-visible) { outline: 2px solid white; outline-offset: -3px; }
+@media (max-width: 359px) {
+    .category-list { grid-template-columns: minmax(0, 1fr); }
+}
 .money-danger, .money-danger-secondary { min-height: 2.75rem; padding: 0.55rem 0.7rem; border-radius: 0.7rem; font-size: 0.83rem; font-weight: 650; }
 .money-danger { background: #c83235; color: white; }
 .money-danger:hover { background: #a82629; }

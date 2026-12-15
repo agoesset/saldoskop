@@ -1,5 +1,6 @@
 import { localDate } from "./calendar.js";
-import { categoryLabels, transactionTypeLabels } from "./record-categories.js";
+import { transactionTypeLabels } from "./record-categories.js";
+import { readCategoriesForDisplay } from "./category-store.ts";
 import { readTransactions } from "./transaction-store.ts";
 import { readWallets, walletReferenceName } from "./wallet-store.ts";
 import writeXlsxFile from "write-excel-file/browser";
@@ -28,12 +29,13 @@ function header(names) {
 export async function exportExcel(filteredRecords) {
     const records = filteredRecords ?? readTransactions();
     const wallets = readWallets();
+    const categories = readCategoriesForDisplay();
     const walletNames = new Map(wallets.map(({ id, name }) => [id, name]));
     const referencedWallets = new Set(records.flatMap(({ walletId, destinationWalletId }) => [walletId, destinationWalletId]));
     const transactionRows = records.toSorted((left, right) => right.date.localeCompare(left.date)).map((record) => [
         date(record.date),
         text(transactionTypeLabels[record.type]),
-        text(categoryLabels[record.category] ?? record.category),
+        text(categories.get(record.category)?.name ?? record.category),
         text(record.walletId ? walletReferenceName(record.walletId, walletNames) : ""),
         text(record.note),
         amount(record.amount),

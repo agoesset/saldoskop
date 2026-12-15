@@ -3,8 +3,8 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Saldoskop - Categories</title>
-        <meta name="description" content="Browse transactions by category" />
+        <title>Saldoskop - Kategori</title>
+        <meta name="description" content="Kelola kategori pemasukan dan pengeluaran di Saldoskop" />
         <link href="./input.css" rel="stylesheet" />
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
@@ -13,8 +13,8 @@
         <link rel="apple-touch-icon" href="assets/images/logos/saldoskop-touch.png" />
 
         <!-- Open Graph Meta Tags -->
-        <meta property="og:title" content="Categories" />
-        <meta property="og:description" content="Browse transactions by category" />
+        <meta property="og:title" content="Kategori" />
+        <meta property="og:description" content="Kelola kategori pemasukan dan pengeluaran di Saldoskop" />
         <meta property="og:type" content="website" />
     </head>
     <body>
@@ -26,24 +26,68 @@
                     <span class="profile-avatar" data-profile-avatar aria-hidden="true">T</span>
                 </a>
             </header>
-            <section id="CategoryOverview" class="money-detail">
-                <div class="flex flex-col gap-3">
-                    <h2 class="font-semibold text-lg">Pemasukan</h2>
-                    <ul data-type="income" class="grid grid-cols-2 gap-3"></ul>
+            <main id="CategoryOverview" class="money-detail">
+                <div id="category-load-error" hidden>
+                    <p class="category-error" role="alert">Kategori gagal dimuat. Periksa koneksi dan coba lagi.</p>
+                    <button type="button" id="retry-categories" class="money-text-link min-h-11">Muat ulang</button>
                 </div>
-                <div class="flex flex-col gap-3">
-                    <h2 class="font-semibold text-lg">Pengeluaran</h2>
-                    <ul data-type="expense" class="grid grid-cols-2 gap-3"></ul>
-                </div>
-                <template id="CategoryLink">
-                    <li>
-                        <a class="flex h-full items-center gap-2 rounded-[20px] bg-white/10 p-3 font-semibold hover:ring-[2px] hover:ring-uang-blue transition-all duration-300">
+                <p id="category-status" class="sr-only" role="status"></p>
+                <section class="category-group" data-type="income" aria-labelledby="income-categories">
+                    <header>
+                        <h2 id="income-categories" class="text-lg font-semibold">Pemasukan</h2>
+                        <button type="button" class="money-report-link category-add" aria-label="Tambah kategori pemasukan" disabled>+ Tambah</button>
+                    </header>
+                    <ul class="category-list"></ul>
+                    <p class="category-empty" hidden>Belum ada kategori pemasukan.</p>
+                </section>
+                <section class="category-group" data-type="expense" aria-labelledby="expense-categories">
+                    <header>
+                        <h2 id="expense-categories" class="text-lg font-semibold">Pengeluaran</h2>
+                        <button type="button" class="money-report-link category-add" aria-label="Tambah kategori pengeluaran" disabled>+ Tambah</button>
+                    </header>
+                    <ul class="category-list"></ul>
+                    <p class="category-empty" hidden>Belum ada kategori pengeluaran.</p>
+                </section>
+                <template id="CategoryCard">
+                    <li class="category-card">
+                        <a class="category-link">
                             <img alt="" class="size-6 shrink-0" />
                             <span></span>
                         </a>
+                        <button type="button" class="category-edit">
+                            <img src="/assets/images/icons/edit-white.svg" alt="" class="size-4" />
+                        </button>
                     </li>
                 </template>
-            </section>
+            </main>
+            <dialog id="category-editor" class="money-dialog" aria-labelledby="category-editor-title">
+                <h2 id="category-editor-title"></h2>
+                <form id="category-form" method="dialog">
+                    <fieldset id="category-fields" class="category-fields">
+                        <label for="category-name">Nama kategori</label>
+                        <input id="category-name" name="name" class="record-control" maxlength="40" required autofocus />
+                        <fieldset>
+                            <legend class="mb-2">Ikon kategori <span id="selected-category-icon" class="ml-1 text-white/60"></span></legend>
+                            <div id="category-icons" class="category-icons"></div>
+                        </fieldset>
+                    </fieldset>
+                    <p id="category-form-error" class="category-error" role="alert" hidden></p>
+                    <div class="money-dialog-actions">
+                        <button type="button" id="cancel-category" class="record-control">Batal</button>
+                        <button type="submit" id="save-category" class="money-primary">Simpan kategori</button>
+                    </div>
+                    <button type="button" id="delete-category" class="money-danger-secondary mt-3" hidden>Hapus kategori</button>
+                </form>
+            </dialog>
+            <dialog id="category-delete-dialog" class="money-dialog" aria-labelledby="category-delete-title" aria-describedby="category-delete-copy">
+                <h2 id="category-delete-title">Hapus kategori?</h2>
+                <p id="category-delete-copy"></p>
+                <p id="category-delete-error" class="category-error" role="alert" hidden></p>
+                <div class="money-dialog-actions">
+                    <button type="button" id="cancel-category-delete" class="record-control" autofocus>Batal</button>
+                    <button type="button" id="confirm-category-delete" class="money-danger">Hapus kategori</button>
+                </div>
+            </dialog>
             <nav class="money-nav" aria-label="Navigasi utama" data-section="categories" hidden></nav>
         </div>
         <script type="module" src="js/categories.js"></script>
