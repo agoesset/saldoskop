@@ -3,7 +3,7 @@ const destinations = [
     { section: "wallets", label: "Dompet", href: "/wallets" },
     { section: "add", label: "Tambah", href: "/transactions/new" },
     { section: "categories", label: "Kategori", href: "/categories" },
-    { section: "report", label: "Laporan", href: "/reports" },
+    { section: "transactions", label: "Transaksi", href: "/transactions" },
 ];
 
 const nav = document.querySelector(".money-nav[data-section]");

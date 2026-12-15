@@ -1,10 +1,16 @@
 import { authUnavailable, completeGoogleSignIn, googleAvailable, googleConfigured, googleProviderEnabled, startGoogleSignIn, user } from "./auth.ts";
+import { bindExcelExport } from "./excel-export-controls.js";
 
 const button = document.querySelector("#google-login");
 const status = document.querySelector("#auth-status");
 const current = new URL(location.href);
 const code = current.searchParams.get("code");
 const callbackError = current.searchParams.has("error") || current.hash.includes("error=");
+const guestData = document.querySelector("#guest-data");
+if (!user) {
+    bindExcelExport(guestData);
+    guestData.hidden = Boolean(code && googleAvailable);
+}
 
 function message(text) {
     status.textContent = text;
@@ -26,6 +32,7 @@ if (code && googleAvailable) {
         location.replace("/home");
     } catch {
         clearCallback();
+        guestData.hidden = Boolean(user);
         message("Login Google gagal. Coba masuk lagi dari halaman ini.");
         button.disabled = false;
     }

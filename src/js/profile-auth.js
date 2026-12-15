@@ -1,5 +1,6 @@
 import { signOut, user } from "./auth.ts";
 import { profileName } from "./profile-avatar.js";
+import { bindExcelExport } from "./excel-export-controls.js";
 
 if (user) {
     document.querySelector("#profile-name").textContent = profileName;
@@ -18,4 +19,10 @@ if (user) {
             button.disabled = false;
         }
     });
+} else {
+    const guestData = document.querySelector("#guest-data");
+    if (guestData) {
+        guestData.hidden = false;
+        bindExcelExport(guestData);
+    }
 }

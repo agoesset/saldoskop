@@ -1,7 +1,7 @@
 import { localDate } from "./calendar.js";
 import { categoryLabels } from "./record-categories.js";
 import { readTransactions } from "./transaction-store.ts";
-import { readWallets } from "./wallet-store.ts";
+import { readWallets, walletReferenceName } from "./wallet-store.ts";
 import writeXlsxFile from "write-excel-file/browser";
 
 const integerFormat = "#,##0;[Red]-#,##0";
@@ -25,24 +25,21 @@ function header(names) {
     return names.map((name) => ({ ...text(name), fontWeight: "bold", color: "#ffffff", backgroundColor: "#2147a0" }));
 }
 
-export async function exportExcel() {
-    const records = readTransactions();
+export async function exportExcel(filteredRecords) {
+    const records = filteredRecords ?? readTransactions();
     const wallets = readWallets();
     const walletNames = new Map(wallets.map(({ id, name }) => [id, name]));
+    const referencedWallets = new Set(records.map(({ walletId }) => walletId));
     const transactionRows = records.toSorted((left, right) => right.date.localeCompare(left.date)).map((record) => [
         date(record.date),
         text(record.type === "income" ? "Pemasukan" : "Pengeluaran"),
         text(categoryLabels[record.category] ?? record.category),
-        text(walletNames.get(record.walletId) ?? (record.walletId ? "Dompet tidak tersedia" : "")),
+        text(record.walletId ? walletReferenceName(record.walletId, walletNames) : ""),
         text(record.note),
         amount(record.amount),
     ]);
-    const walletRows = wallets.map((wallet) => [
-        text(wallet.name),
-        text(wallet.owner),
-        amount(wallet.balance),
-        text(wallet.sample ? "Contoh" : "Tersimpan"),
-    ]);
+    const includedWallets = filteredRecords ? wallets.filter(({ id }) => referencedWallets.has(id)) : wallets;
+    const walletRows = includedWallets.map((wallet) => [text(wallet.name), text(wallet.owner), amount(wallet.balance)]);
     const sheets = [
         {
             sheet: "Transaksi",
@@ -53,9 +50,10 @@ export async function exportExcel() {
         {
             sheet: "Dompet",
             stickyRowsCount: 1,
-            columns: [24, 24, 18, 16].map((width) => ({ width })),
-            data: [header(["Nama dompet", "Pemilik", "Saldo (Rp)", "Status"]), ...walletRows],
+            columns: [24, 24, 25].map((width) => ({ width })),
+            data: [header(["Nama dompet", "Pemilik", "Saldo saat ekspor (Rp)"]), ...walletRows],
         },
     ];
-    await writeXlsxFile(sheets, { worker: false }).toFile(`saldoskop-${localDate()}.xlsx`);
+    const scope = filteredRecords ? "hasil-filter" : "semua-data";
+    await writeXlsxFile(sheets, { worker: false }).toFile(`saldoskop-${scope}-${localDate()}.xlsx`);
 }

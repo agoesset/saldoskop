@@ -14,10 +14,10 @@ type Wallet = {
 
 const client = accountClient;
 export const walletStorageKey = accountStorageKey("uang.wallets.v1");
-const sampleWallets: Wallet[] = [
-    { id: "contoh-bca", name: "BCA Solitaire", balance: 12892521, owner: "Shayna Wijaya", tone: "blue", sample: true },
-    { id: "contoh-amex", name: "Amex Platinum", balance: 211393, owner: "Shayna Wijaya", tone: "yellow", sample: true },
-];
+const sampleWalletNames = new Map([
+    ["contoh-bca", "BCA Solitaire"],
+    ["contoh-amex", "Amex Platinum"],
+]);
 let synced: Wallet[] | undefined;
 
 if (client) {
@@ -47,10 +47,9 @@ export function readWallets(): Wallet[] {
         if (!synced) throw new Error("Dompet akun gagal dimuat.");
         return synced;
     }
-    const raw = localStorage.getItem(walletStorageKey);
-    if (raw === null) return sampleWallets;
-    const wallets: Wallet[] = JSON.parse(raw);
-    if (!Array.isArray(wallets)) throw new TypeError("Data dompet harus berupa daftar.");
+    const stored: Wallet[] = JSON.parse(localStorage.getItem(walletStorageKey) ?? "[]");
+    if (!Array.isArray(stored)) throw new TypeError("Data dompet harus berupa daftar.");
+    const wallets = stored.filter((wallet) => !wallet.sample);
     if (!wallets.some((wallet) => wallet.openingBalance !== undefined)) return wallets;
     const movements = new Map<string, number>();
     for (const record of readTransactions()) {
@@ -61,6 +60,11 @@ export function readWallets(): Wallet[] {
     return wallets.map((wallet) => wallet.openingBalance === undefined ? wallet : {
         ...wallet, balance: wallet.openingBalance + (movements.get(wallet.id) ?? 0),
     });
+}
+
+export function walletReferenceName(id: string, names: ReadonlyMap<string, string>) {
+    const sampleName = sampleWalletNames.get(id);
+    return names.get(id) ?? (sampleName ? `${sampleName} (Dompet contoh)` : "Dompet tidak tersedia");
 }
 
 export async function saveWallet(wallet: Wallet, editing: boolean) {

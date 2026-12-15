@@ -1,9 +1,10 @@
 import { recordCategories, categoryLabels as labels } from "./record-categories.js";
 import { attachCalendar, formatCalendarValue as formatDate, localDate, shiftCalendarMonth } from "./calendar.js";
 import { attachDropdown } from "./dropdown.js";
-import { readWallets, walletStorageKey } from "./wallet-store.ts";
+import { readWallets, walletReferenceName, walletStorageKey } from "./wallet-store.ts";
 import { readTransactions, saveTransaction, deleteTransaction } from "./transaction-store.ts";
 import { user } from "./auth.ts";
+import { bindExcelExport } from "./excel-export-controls.js";
 import "./navigation.js";
 
 const currency = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
@@ -49,7 +50,7 @@ function walletNameIndex() {
 }
 
 function transactionWalletName(record, names) {
-    return record.walletId ? names.get(record.walletId) ?? "Dompet tidak tersedia" : "";
+    return record.walletId ? walletReferenceName(record.walletId, names) : "";
 }
 
 function recordUrl(page, record, { type = "all", category = "", from = "", week = "", month = "" } = {}) {
@@ -157,16 +158,14 @@ function initHistory() {
     const historyLink = document.querySelector("#history-link");
     const reportLink = document.querySelector("#report-link");
     const addLink = document.querySelector("#history-add");
-    const navReportLink = document.querySelector('.money-nav [data-destination="report"]');
     const navAddLink = document.querySelector('.money-nav [data-destination="add"]');
     const notice = document.querySelector("#notice");
-    const exportButton = document.querySelector("#export-excel");
-    const exportStatus = document.querySelector("#export-status");
+    const setExportSelection = bindExcelExport(document.querySelector("#transaction-export"));
     document.title = `Saldoskop - ${reportView ? "Laporan" : "Riwayat"}`;
     const requestedMonth = params.get("month") ?? "";
     const requestedType = params.get("type");
     const searchKey = "uang.history.search";
-    if (!reportView) {
+    if (!reportView && params.get("from") !== "report") {
         try { search.value = sessionStorage.getItem(searchKey) ?? ""; } catch { /* Search still works without storage. */ }
     }
     let week = recordContext().week;
@@ -191,6 +190,8 @@ function initHistory() {
     });
     (reportView ? reportLink : historyLink).setAttribute("aria-current", "page");
     if (reportView) {
+        document.querySelector(".money-history").classList.add("money-report-view");
+        document.querySelector("#transactions-title").textContent = "Laporan";
         search.closest(".record-search").hidden = true;
         categoryTrigger.hidden = true;
         typeTrigger.classList.add("record-control-full");
@@ -204,6 +205,8 @@ function initHistory() {
 
     function render() {
         if (previousMonth && previousMonth !== month.value) week = "";
+        const lastDay = lastDayOfMonth(month.value);
+        if (Number(week) > Math.ceil(lastDay / 7)) week = "";
         previousMonth = month.value;
         const current = historyUrl(month.value, type.value, category.value, reportView, week);
         if (location.href !== new URL(current, location.href).href) history.replaceState(null, "", current);
@@ -213,8 +216,6 @@ function initHistory() {
         if (category.value) addParams.set("category", category.value);
         if (week) addParams.set("week", week);
         addLink.href = `/transactions/new?${addParams}`;
-        navReportLink.href = reportLink.href;
-        navReportLink.setAttribute("aria-current", reportView ? "page" : "location");
         navAddLink.href = addLink.href;
         clearSearch.hidden = !search.value;
         list.replaceChildren();
@@ -223,6 +224,7 @@ function initHistory() {
             items = readTransactions().filter((record) => record.date.startsWith(month.value)
                 && (type.value === "all" || record.type === type.value));
         } catch {
+            setExportSelection(undefined);
             document.querySelector("#weekly-report").hidden = true;
             const retry = element("button", "Muat ulang", "money-text-link");
             retry.type = "button";
@@ -230,11 +232,14 @@ function initHistory() {
             list.append(emptyState("Transaksi gagal dimuat", "Periksa koneksi dan coba lagi.", retry));
             return;
         }
+        const periodItems = week ? items.filter((record) => recordWeek(record) === Number(week)) : items;
         if (reportView) {
-            renderReport(items, month.value, type.value, list, week, (selected) => {
+            setExportSelection(periodItems);
+            renderReport(items, periodItems, month.value, type.value, list, week, lastDay, (selected) => {
+                const focusWeek = selected || week;
                 week = selected;
                 render();
-                document.querySelector(`#report-week-${selected || "all"}`)?.focus({ preventScroll: true });
+                document.querySelector(`#report-week-${focusWeek}`)?.focus({ preventScroll: true });
             });
             return;
         }
@@ -242,10 +247,14 @@ function initHistory() {
         const query = search.value.trim().toLocaleLowerCase("id-ID");
         try { sessionStorage.setItem(searchKey, search.value); } catch { /* Search still works without storage. */ }
         const walletNames = walletNameIndex();
-        const visible = items.filter((record) => (!week || recordWeek(record) === Number(week))
-            && (!category.value || record.category === category.value)
-            && `${labels[record.category]} ${record.note} ${record.amount} ${transactionWalletName(record, walletNames)}`
-                .toLocaleLowerCase("id-ID").includes(query));
+        const amountQuery = /^(?:rp\s*)?(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(query)
+            ? query.replace(/\D/g, "")
+            : "";
+        const visible = periodItems.filter((record) => (!category.value || record.category === category.value)
+            && (`${labels[record.category]} ${record.note} ${record.amount} ${transactionWalletName(record, walletNames)}`
+                .toLocaleLowerCase("id-ID").includes(query)
+                || (amountQuery && String(record.amount).includes(amountQuery))));
+        setExportSelection(visible);
         const clearWeek = document.querySelector("#clear-week");
         clearWeek.hidden = !week;
         if (week) clearWeek.textContent = `Minggu ${week} ×`;
@@ -303,22 +312,6 @@ function initHistory() {
         render();
         search.focus();
     });
-    exportButton.addEventListener("click", async () => {
-        exportButton.disabled = true;
-        exportButton.textContent = "Menyiapkan Excel…";
-        exportStatus.hidden = true;
-        try {
-            const { exportExcel } = await import("./excel-export.js");
-            await exportExcel();
-            exportStatus.textContent = "Unduhan Excel dimulai.";
-        } catch {
-            exportStatus.textContent = "Ekspor Excel gagal. Coba lagi.";
-        } finally {
-            exportStatus.hidden = false;
-            exportButton.textContent = "Ekspor Excel";
-            exportButton.disabled = false;
-        }
-    });
     window.addEventListener("storage", render);
     window.addEventListener("pageshow", (event) => {
         if (event.persisted) render();
@@ -326,19 +319,25 @@ function initHistory() {
     render();
 }
 
-function renderReport(items, month, type, activity, week, selectWeek) {
+function renderReport(items, visible, month, type, activity, week, lastDay, selectWeek) {
     const sum = items.reduce((total, record) => total + record.amount, 0);
-    document.querySelector("#weekly-title").textContent = `Total ${typeLabels[type].toLowerCase()}`;
+    const monthLabel = formatDate(month);
+    const weekLabel = week ? `${weekRange(Number(week), lastDay)} ${monthLabel}` : "";
+    const visibleSum = week ? visible.reduce((total, record) => total + record.amount, 0) : sum;
+    const periodLabel = month === localDate().slice(0, 7) ? "bulan ini" : monthLabel;
+    document.querySelector("#weekly-title").textContent = `Total ${periodLabel}`;
     document.querySelector("#report-total").textContent = currency.format(sum);
+    document.querySelector("#report-selection").hidden = !week;
+    document.querySelector("#report-selection-title").textContent = week ? `Total ${weekLabel}` : "";
+    document.querySelector("#report-selection-total").textContent = currency.format(visibleSum);
     document.querySelector("#weekly-report").hidden = false;
-    renderWeeklyReport(items, month, week, selectWeek);
+    renderWeeklyReport(items, monthLabel, week, lastDay, selectWeek);
     if (!items.length) {
         const add = element("a", "Catat transaksi", "money-text-link");
         add.href = document.querySelector("#history-add").href;
         activity.append(emptyState("Belum ada data untuk laporan", "Catat transaksi untuk melihat rincian per kategori.", add, "saldoskop-laporan"));
         return;
     }
-    const visible = week ? items.filter((record) => recordWeek(record) === Number(week)) : items;
     if (!visible.length) {
         activity.append(element("p", "Belum ada transaksi pada minggu ini.", "record-meta"));
         return;
@@ -346,24 +345,24 @@ function renderReport(items, month, type, activity, week, selectWeek) {
     activity.append(element("h2", "Rincian per kategori", "report-category-title"));
     const subtotal = new Map();
     visible.forEach((record) => subtotal.set(record.category, (subtotal.get(record.category) ?? 0) + record.amount));
-    const visibleSum = visible.reduce((total, record) => total + record.amount, 0);
     const ranked = [...recordCategories[type]]
-        .map(([name]) => [name, subtotal.get(name) ?? 0])
+        .map(([id]) => [id, subtotal.get(id) ?? 0])
         .filter(([, total]) => total > 0)
         .sort(([, left], [, right]) => right - left);
 
-    ranked.forEach(([name, total]) => {
+    ranked.forEach(([id, total]) => {
         const share = total / visibleSum * 100;
         const link = element("a", undefined, "report-row");
-        link.href = historyUrl(month, type, name, false, week);
+        link.href = `${historyUrl(month, type, id, false, week)}&from=report`;
         const progress = element("progress");
         progress.max = 100;
         progress.value = share;
-        progress.setAttribute("aria-label", `Persentase ${labels[name]}`);
+        const name = labels[id];
+        progress.setAttribute("aria-label", `Persentase ${name}`);
         link.append(
-            element("strong", labels[name]),
+            element("strong", name),
             element("strong", currency.format(total)),
-            element("span", `${Math.round(share)}% dari total`, "report-share"),
+            element("span", `${Math.round(share)}% dari total ${weekLabel || periodLabel}`, "report-share"),
             progress
         );
         activity.append(link);
@@ -374,7 +373,18 @@ function recordWeek(record) {
     return Math.ceil(Number(record.date.slice(-2)) / 7);
 }
 
-function renderWeeklyReport(items, month, week, selectWeek) {
+function lastDayOfMonth(month) {
+    const [year, monthNumber] = month.split("-").map(Number);
+    const lastDate = new Date(0);
+    lastDate.setUTCFullYear(year, monthNumber, 0);
+    return lastDate.getUTCDate();
+}
+
+function weekRange(week, lastDay) {
+    return `${(week - 1) * 7 + 1}–${Math.min(week * 7, lastDay)}`;
+}
+
+function renderWeeklyReport(items, monthLabel, week, lastDay, selectWeek) {
     const bars = document.querySelector("#weekly-bars");
     const chart = document.querySelector("#report-chart");
     const axis = document.querySelector("#report-axis");
@@ -388,10 +398,6 @@ function renderWeeklyReport(items, month, week, selectWeek) {
         caption.textContent = "";
         return;
     }
-    const [year, monthNumber] = month.split("-").map(Number);
-    const lastDate = new Date(0);
-    lastDate.setUTCFullYear(year, monthNumber, 0);
-    const lastDay = lastDate.getUTCDate();
     const totals = Array(Math.ceil(lastDay / 7)).fill(0);
     items.forEach((record) => {
         totals[recordWeek(record) - 1] += record.amount;
@@ -404,12 +410,12 @@ function renderWeeklyReport(items, month, week, selectWeek) {
     bars.toggleAttribute("data-week-selected", Boolean(week));
     const rows = totals.map((total, index) => {
         const key = String(index + 1);
-        const range = `${index * 7 + 1}–${Math.min(index * 7 + 7, lastDay)}`;
+        const range = weekRange(index + 1, lastDay);
         const row = element("li");
         const button = element("button", undefined, "report-chart-column");
         button.id = `report-week-${key}`;
         button.type = "button";
-        button.setAttribute("aria-label", `Tanggal ${range} ${formatDate(month)}, ${currency.format(total)}`);
+        button.setAttribute("aria-label", `Tanggal ${range} ${monthLabel}, ${currency.format(total)}`);
         button.setAttribute("aria-pressed", String(key === week));
         button.title = currency.format(total);
         button.addEventListener("click", () => selectWeek(key === week ? "" : key));
@@ -423,8 +429,9 @@ function renderWeeklyReport(items, month, week, selectWeek) {
         return row;
     });
     bars.replaceChildren(...rows);
+    caption.classList.toggle("sr-only", Boolean(week));
     caption.textContent = week
-        ? `Minggu ${week} · ${currency.format(totals[Number(week) - 1] ?? 0)}`
+        ? `Tanggal ${weekRange(Number(week), lastDay)} ${monthLabel}, ${currency.format(totals[Number(week) - 1])}`
         : "Pilih batang untuk melihat rincian minggu.";
 }
 
@@ -439,6 +446,7 @@ function initEntry(form) {
     const dateShortcut = document.querySelector("#entry-date-shortcut");
     const categoryTrigger = document.querySelector("#entry-category");
     const categoryError = document.querySelector("#category-error");
+    const walletHelp = document.querySelector("#entry-wallet-help");
     const { amount, note } = form.elements;
     const editing = recordId ? readRecords().find((record) => record.id === recordId) : undefined;
     const editingId = editing?.id;
@@ -485,7 +493,7 @@ function initEntry(form) {
             renderQuickCategories();
         },
     });
-    const wallet = attachDropdown(document.querySelector("#entry-wallet"), { label: "Dompet / Sumber dana" });
+    const wallet = attachDropdown(document.querySelector("#entry-wallet"), { label: "Dompet / Sumber dana", placeholder: "Tanpa dompet" });
     refreshWallets(editing?.walletId ?? "");
     renderQuickCategories();
     amount.value = editing?.amount ?? "";
@@ -505,15 +513,19 @@ function initEntry(form) {
     document.querySelector("#discard-entry").addEventListener("click", () => { location.href = back.href; });
 
     function refreshWallets(selected = wallet.value) {
-        const options = availableWallets().map(({ id, name, sample }) => ({
+        const wallets = availableWallets();
+        const names = new Map(wallets.map(({ id, name }) => [id, name]));
+        const options = wallets.map(({ id, name }) => ({
             value: id,
-            label: sample ? `${name} (contoh)` : name,
+            label: name,
             icon: "/assets/images/icons/cards-white.svg",
         }));
-        if (selected && !options.some(({ value }) => value === selected)) {
-            options.push({ value: selected, label: "Dompet tidak tersedia" });
+        // A legacy wallet reference may stay on its original transaction.
+        if (editing?.walletId && !names.has(editing.walletId)) {
+            options.push({ value: editing.walletId, label: walletReferenceName(editing.walletId, names) });
         }
-        wallet.setOptions([{ value: "", label: "Dompet / Sumber dana" }, ...options], selected);
+        wallet.setOptions([{ value: "", label: "Tanpa dompet" }, ...options], selected);
+        walletHelp.hidden = wallets.length > 0;
     }
 
     function renderQuickCategories() {
@@ -528,11 +540,9 @@ function initEntry(form) {
             const icon = element("img");
             icon.src = `/assets/images/icons/${options.find(([option]) => option === name)[1]}`;
             icon.alt = "";
-            button.append(icon);
+            button.append(icon, element("span", labels[name]));
             button.type = "button";
             button.dataset.category = name;
-            button.setAttribute("aria-label", labels[name]);
-            button.title = labels[name];
             button.setAttribute("aria-pressed", String(category.value === name));
             return button;
         });
@@ -702,7 +712,8 @@ function initEntry(form) {
                 amount: value,
                 createdAt: original?.createdAt ?? Date.now(),
             };
-            if (user && record.walletId && !readWallets().some(({ id }) => id === record.walletId)) {
+            if (record.walletId && (user || record.walletId !== original?.walletId)
+                && !readWallets().some(({ id }) => id === record.walletId)) {
                 formError.textContent = "Dompet tidak tersedia. Pilih dompet lain atau lanjut tanpa dompet.";
                 formError.hidden = false;
                 return;
@@ -793,12 +804,14 @@ function renderDetail(details) {
         remove.hidden = true;
         return;
     }
+    const walletNames = walletNameIndex();
+    const label = record ? labels[record.category] : "";
     const fields = record ? {
-        name: record.note || labels[record.category],
+        name: record.note || label,
         amount: currency.format(record.amount),
         type: typeLabels[record.type],
-        category: labels[record.category],
-        wallet: transactionWalletName(record, walletNameIndex()) || "Tanpa dompet",
+        category: label,
+        wallet: transactionWalletName(record, walletNames) || "Tanpa dompet",
         date: formatDate(record.date),
     } : legacy.fields;
     details.querySelectorAll("[data-field]").forEach((row) => {
@@ -816,7 +829,6 @@ function renderDetail(details) {
     edit.hidden = false;
     const back = context.from === "home" ? "/home" : historyUrl(month, context.type, context.category, false, context.week);
     document.querySelector("#detail-back").href = back;
-    document.querySelector('.money-nav [data-destination="report"]').href = historyUrl(month, context.type, "", true);
     document.querySelector('.money-nav [data-destination="add"]').href = `/transactions/new?${new URLSearchParams({ return: "history", month })}`;
     remove.hidden = false;
     const dialog = document.querySelector("#delete-record-dialog");

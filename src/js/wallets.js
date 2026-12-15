@@ -14,10 +14,9 @@ function element(tag, className, text) {
 function walletCard(wallet, editable = true) {
     const card = element(editable ? "a" : "div", `money-wallet money-wallet-${wallet.tone === "yellow" ? "yellow" : "blue"}`);
     const balance = Number.isSafeInteger(wallet.balance) ? rupiah.format(wallet.balance) : "—";
-    const balanceLabel = wallet.sample ? "Saldo contoh" : "Saldo";
     if (editable) {
         card.href = `/wallets/edit?${new URLSearchParams({ id: wallet.id })}`;
-        card.setAttribute("aria-label", `Edit dompet ${wallet.name}, ${balanceLabel.toLowerCase()} ${balance}`);
+        card.setAttribute("aria-label", `Edit dompet ${wallet.name}, saldo ${balance}`);
     }
     const header = element("div", "money-wallet-name");
     const mark = element("span", "wallet-card-icon");
@@ -26,7 +25,7 @@ function walletCard(wallet, editable = true) {
 
     const details = element("div", "wallet-card-details");
     details.append(
-        element("span", "wallet-card-label", balanceLabel),
+        element("span", "wallet-card-label", "Saldo"),
         element("strong", "wallet-card-balance", balance),
     );
     if (wallet.owner) details.append(element("small", "wallet-card-owner", wallet.owner));
@@ -43,8 +42,9 @@ function renderWallets(list, addCard) {
         return;
     }
     list.replaceChildren(...wallets.map((wallet) => walletCard(wallet)));
-    if (addCard) list.append(addCard);
-    else if (!wallets.length) {
+    if (wallets.length) {
+        if (addCard) list.append(addCard);
+    } else {
         const empty = element("div", "money-empty");
         const description = element("div");
         const add = element("a", "money-text-link", "Tambah dompet");
